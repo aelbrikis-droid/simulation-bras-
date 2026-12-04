@@ -174,12 +174,19 @@
       color: var(--ink);
       border: 1px solid rgba(15, 23, 42, 0.14);
     }
+    .tag-pivot { font-weight: 600; }
+    .tag-wrist { border-left: 3px solid #7c3aed; color: #5b21b6; }
     .tag-effector { background: #dc2626; color: #fff; border-color: #b91c1c; }
     .tag-cog { background: #d97706; color: #fff; border-color: #b45309; font-weight: 600; }
     .tag-cog-err { background: #dc2626; color: #fff; border-color: #991b1b; font-weight: 600; }
     .tag-susp { background: #0891b2; color: #fff; border-color: #0e7490; font-weight: 600; }
     .tag-axis-x { border-left: 3px solid #2563eb; color: #1d4ed8; }
     .tag-axis-y { border-left: 3px solid #10b981; color: #047857; }
+    .tag-axis-z { border-left: 3px solid #6366f1; color: #4338ca; }
+    .tag-dim-x { border-left: 3px solid #2563eb; color: #1d4ed8; }
+    .tag-dim-y { border-left: 3px solid #10b981; color: #047857; }
+    .tag-angle { border-left: 3px solid #f59e0b; color: #b45309; }
+    .tag-tick { background: transparent; border: none; color: #64748b; font-size: 9.5px; padding: 0; }
 
     /* HUD Flottant */
     #viewport-hud {
@@ -224,22 +231,6 @@
     .c-ok { color: var(--ok) !important; }
     .c-warn { color: var(--warn) !important; }
     .c-err { color: var(--err) !important; }
-
-    #viewport-toolbar {
-      position: absolute; bottom: 12px; left: 12px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
-      border: 1px solid rgba(203, 213, 225, 0.95); border-radius: 8px;
-      padding: 4px 7px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); z-index: 15;
-    }
-    .tb-sep { width: 1px; height: 16px; background: var(--line); margin: 0 3px; }
-    .tb-btn {
-      border: 1px solid transparent; background: transparent; color: var(--ink-2);
-      font-family: var(--sans); font-size: 11px; font-weight: 600;
-      padding: 4px 7px; border-radius: 5px; cursor: pointer;
-    }
-    .tb-btn:hover { background: var(--subtle); color: var(--ink); }
-    .tb-btn.active { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; }
 
     #kbd-hint {
       position: absolute; bottom: 12px; right: 12px;
@@ -511,24 +502,8 @@
         </div>
       </div>
 
-      <!-- CAMÉRAS & CALQUES -->
-      <div id="viewport-toolbar">
-        <button class="tb-btn" onclick="setCameraPreset('iso')">Iso</button>
-        <button class="tb-btn" onclick="setCameraPreset('profil')">Profil</button>
-        <button class="tb-btn" onclick="setCameraPreset('front')">Face</button>
-        <button class="tb-btn" onclick="setCameraPreset('top')">Dessus</button>
-        <button class="tb-btn" onclick="setCameraPreset('pivot')">Pivot AV</button>
-        <span class="tb-sep"></span>
-        <button id="tb-follow" class="tb-btn active" onclick="toggleOption('followCam')">Suivi</button>
-        <button id="tb-cog"    class="tb-btn active" onclick="toggleOption('showCoG')">CoG</button>
-        <button id="tb-repere" class="tb-btn active" onclick="toggleOption('showRepere')">Repère</button>
-        <button id="tb-labels" class="tb-btn active" onclick="toggleOption('showLabels')">Tags</button>
-        <span class="tb-sep"></span>
-        <button class="tb-btn" onclick="resetSolidWorksPose()">Reset</button>
-      </div>
-
       <div id="kbd-hint">
-        <kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop (anti-collision actif)
+        <kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop
       </div>
 
       <div id="offline-msg">
@@ -574,23 +549,16 @@
             <div class="ctrl"><label>y<sub>M</sub> Horiz. (mm)</label><input type="range" id="sl-ym" min="40" max="540" step="1" value="327" oninput="onTargetInput('ym', this.value)"><input type="number" id="num-ym" step="1" value="327" oninput="onTargetInput('ym', this.value)"></div>
             <div class="ctrl"><label>φ Orient. (°)</label><input type="range" id="sl-phi" min="0" max="180" step="1" value="90" oninput="onTargetInput('phi', this.value)"><input type="number" id="num-phi" step="1" value="90" oninput="onTargetInput('phi', this.value)"></div>
           </div>
-
-          <div class="chips" style="margin-bottom:0;">
-            <button class="chip" onclick="applyArmPreset('nominal')">Nominale</button>
-            <button class="chip" onclick="applyArmPreset('folded')">Replié (CDC)</button>
-            <button class="chip" onclick="applyArmPreset('extended')">Étendu</button>
-          </div>
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Effecteur M</span></div>
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-l">x<sub>M</sub></div><div id="out-xm" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">y<sub>M</sub></div><div id="out-ym" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">φ</div><div id="out-phi" class="kpi-v">—</div></div>
-            <div class="kpi"><div class="kpi-l">Z<sub>sol</sub></div><div id="out-zsol" class="kpi-v">—</div></div>
+          <div class="sec-head"><span class="sec-title">État effecteur M</span></div>
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi"><div class="kpi-l">x<sub>M</sub> (vert. / O)</div><div id="out-xm" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">y<sub>M</sub> (horiz. / O)</div><div id="out-ym" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">φ orientation</div><div id="out-phi" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">Z<sub>sol</sub> (x<sub>M</sub> + h<sub>0</sub>)</div><div id="out-zsol" class="kpi-v">—</div></div>
           </div>
-          <button class="btn btn-ghost" onclick="setAppMode('tipping')">← Étape 1 : Basculement</button>
         </section>
       </div>
 
@@ -819,8 +787,8 @@
         </section>
       </div>
 
-      <!-- DIMENSIONS DU BRAS (PLIABLE) -->
-      <details class="dims-sec">
+      <!-- DIMENSIONS DU BRAS -->
+      <details class="dims-sec" open>
         <summary>
           <span>Dimensions bras (mm)</span>
           <span id="dims-summary" style="font-family:var(--mono); font-weight:500;">185 · 265 · 65 ▾</span>
@@ -1013,7 +981,8 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
   const xChassis = -p.h0;
   if (d1 > p.t1Max + 0.15 || pts.A.x < xChassis + 15) return { ok: false, code: "BASE", msg: "Collision base" };
   const yEdge = withRover ? Math.max(75.5, dAv) : 75.5;
-  if (pts.B.y <= yEdge + 12 && pts.B.x < xChassis + 14) return { ok: false, code: "CHASSIS", msg: "Collision châssis" };
+  if (pts.B.y <= yEdge + 12 && pts.B.x < xChassis + 16) return { ok: false, code: "CHASSIS", msg: "Collision châssis / base" };
+  if (pts.M.y <= yEdge + 12 && pts.M.x < xChassis + 18) return { ok: false, code: "BASE", msg: "Collision pince / base bois" };
   if (pts.A.y <= yEdge && pts.B.y >= yEdge && pts.B.y > pts.A.y + 1e-3) {
     const u = (yEdge - pts.A.y) / (pts.B.y - pts.A.y);
     if (pts.A.x + u * (pts.B.x - pts.A.x) - 13.5 / Math.max(0.35, Math.cos(t4)) < xChassis + 1.5) {
@@ -1022,7 +991,10 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
   }
   if (pts.B.y <= yEdge && pts.M.y >= yEdge && pts.M.y > pts.B.y + 1e-3) {
     const u = (yEdge - pts.B.y) / (pts.M.y - pts.B.y);
-    if (pts.B.x + u * (pts.M.x - pts.B.x) < xChassis + 12) return { ok: false, code: "CHASSIS", msg: "Collision effecteur / châssis" };
+    if (pts.B.x + u * (pts.M.x - pts.B.x) < xChassis + 14) return { ok: false, code: "CHASSIS", msg: "Collision effecteur / châssis" };
+  }
+  if (!withRover && (pts.B.x < xChassis + 14 || pts.M.x < xChassis + 14)) {
+    return { ok: false, code: "SOL", msg: "Collision table / plaque de base" };
   }
   if (withRover && (hRover + p.h0 + pts.B.x < 14 || hRover + p.h0 + pts.M.x < 8)) return { ok: false, code: "SOL", msg: "Collision sol" };
   if (d4 < p.t4Min - 0.15) return { ok: false, code: "ARTICULATION", msg: "Butée parallélogramme" };
@@ -1038,14 +1010,19 @@ function applyLimitSwitchConstraint(t1, t4, t3) {
   if (t4 > t4Lim) { t4 = t4Lim; fc2 = true; }
   if (t1 > t1Max) { t1 = t1Max; chassisHit = true; }
   t3 = clamp(t3, -t3Lim, t3Lim);
-  if (state.appMode === "prediction" || state.appMode === "tipping") {
-    const chk = checkPosePhysicalConstraints(t1, t4, t3, p, state.rover.dAv, state.rover.hRover, true);
+
+  const withRover = state.appMode !== "simulation";
+  if (state.appMode === "simulation" || state.appMode === "prediction" || state.appMode === "tipping") {
+    const chk = checkPosePhysicalConstraints(t1, t4, t3, p, state.rover.dAv, state.rover.hRover, withRover);
     if (!chk.ok && (chk.code === "CHASSIS" || chk.code === "BASE" || chk.code === "SOL")) {
       chassisHit = true;
-      for (let i = 0; i < 30; i++) {
-        const c = checkPosePhysicalConstraints(t1, t4, t3, p, state.rover.dAv, state.rover.hRover, true);
+      for (let i = 0; i < 45; i++) {
+        const c = checkPosePhysicalConstraints(t1, t4, t3, p, state.rover.dAv, state.rover.hRover, withRover);
         if (c.ok || (c.code !== "CHASSIS" && c.code !== "BASE" && c.code !== "SOL")) break;
-        if (t4 < t4Lim - 0.02) t4 += 0.022; else if (t1 > t1Lim + 0.02) t1 -= 0.022;
+        if (t4 < t4Lim - 0.02) t4 += 0.025;
+        else if (t1 > t1Lim + 0.02) t1 -= 0.025;
+        else if (Math.abs(t3) > 0.05) t3 *= 0.88;
+        else break;
       }
     }
   }
@@ -1203,7 +1180,8 @@ function evaluateWorstCaseStabilityAtDav(dAv) {
   });
   const f = getArmFoldedAngles(p, dAv);
   const rampUpFolded = computeStabilityAnalysis({ dAv, t1: f.t1, t4: f.t4, t3: f.t3, slopePct: 15, brakeAcc: 0, includeObj: false });
-  return { flatDeployed, rampUpFolded };
+  const rampDownBrake = computeStabilityAnalysis({ dAv, t1: f.t1, t4: f.t4, t3: f.t3, slopePct: -15, brakeAcc: 1.5, includeObj: false });
+  return { flatDeployed, rampUpFolded, rampDownBrake };
 }
 
 // ============================================================================
@@ -1636,6 +1614,7 @@ function syncRoverMountPosition() {
 // 6. OVERLAYS 3D & ARÈNE MISSION 5 ÉTAPES (ZÉRO INTERFÉRENCE GARANTIE)
 // ============================================================================
 let repereGroup, cotesGroup, targetRing, projLineX, projLineY, radialLine, arcTheta1, arcTheta4;
+const tickWorldPoints = [];
 
 function createDashedLine(color) {
   return new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -1644,19 +1623,27 @@ function createDashedLine(color) {
 
 function rebuildCoordinateSystem() {
   while (overlayGroup.children.length) overlayGroup.remove(overlayGroup.children[0]);
+  tickWorldPoints.length = 0;
   const h0 = state.params.h0, zP = -28;
   repereGroup = new THREE.Group(); cotesGroup = new THREE.Group();
   overlayGroup.add(repereGroup, cotesGroup);
 
   const gv = [];
-  for (let gx = -100; gx <= 550; gx += 50) gv.push(gx, h0 - 100, zP, gx, h0 + 500, zP);
-  for (let gy = -100; gy <= 500; gy += 50) gv.push(-100, h0 + gy, zP, 550, h0 + gy, zP);
+  for (let gx = -100; gx <= 550; gx += 50) {
+    gv.push(gx, h0 - 100, zP, gx, h0 + 500, zP);
+    if (gx !== 0 && gx % 100 === 0) tickWorldPoints.push({ pos: new THREE.Vector3(gx, h0 - 14, zP), text: `${gx}` });
+  }
+  for (let gy = -100; gy <= 500; gy += 50) {
+    gv.push(-100, h0 + gy, zP, 550, h0 + gy, zP);
+    if (gy !== 0 && gy % 100 === 0) tickWorldPoints.push({ pos: new THREE.Vector3(-18, h0 + gy, zP), text: `${gy}` });
+  }
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gv, 3));
-  repereGroup.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.14 })));
+  repereGroup.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.16 })));
 
   const o = new THREE.Vector3(0, h0, zP);
-  repereGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), o, 120, 0x2563eb, 14, 8));
-  repereGroup.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), o, 120, 0x10b981, 14, 8));
+  repereGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), o, 130, 0x2563eb, 15, 8.5));
+  repereGroup.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), o, 130, 0x10b981, 15, 8.5));
+  repereGroup.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), o, 85, 0x6366f1, 13, 7.5));
 
   projLineX = createDashedLine(0x2563eb); projLineY = createDashedLine(0x10b981); radialLine = createDashedLine(0x94a3b8);
   arcTheta1 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xf59e0b }));
@@ -2334,19 +2321,22 @@ function updateCDCChecklist(stab, intf) {
 function optimizeArmPositionForStabilityAndCDC() {
   const phiRad = state.target.phi || rad(90);
   let best = null;
-  for (let dAv = 120; dAv <= 280; dAv += 5) {
-    const ev = evaluateCDC(state.params, dAv, state.rover.hRover, phiRad);
+  for (let dAv = 172; dAv <= 280; dAv += 2) {
     const wc = evaluateWorstCaseStabilityAtDav(dAv);
     const intfCnt = checkAssemblyInterferences(dAv).length;
-    const score = ev.pct * 50 + Math.min(wc.flatDeployed.margAv, wc.rampUpFolded.margAr) * 3.0
-      - intfCnt * 1200 + (wc.flatDeployed.stable && wc.rampUpFolded.stable ? 600 : -2000);
-    if (!best || score > best.score) best = { dAv, ev, wc, intfCnt, score };
+    const allStable = wc.flatDeployed.stable && wc.rampUpFolded.stable && wc.rampDownBrake.stable;
+    const minMarg = Math.min(wc.flatDeployed.margAv, wc.rampUpFolded.margAr, wc.rampDownBrake.margAv);
+    const ev = evaluateCDC(state.params, dAv, state.rover.hRover, phiRad);
+    const score = (allStable ? 3000 : -3000) + minMarg * 8 + ev.pct * 15 - intfCnt * 2000;
+    if (!best || score > best.score) best = { dAv, ev, wc, minMarg, allStable, intfCnt, score };
   }
   if (!best) return;
   onRoverMountInput("dav", best.dAv);
   const out = document.getElementById("tip-opt-out");
   out.style.display = "block";
-  out.innerHTML = `<b style="color:var(--ok);">Position retenue : d<sub>av</sub>=${best.dAv} mm</b> · AV +${best.wc.flatDeployed.margAv.toFixed(0)} · AR15 +${best.wc.rampUpFolded.margAr.toFixed(0)} mm · Interf. ${best.intfCnt}`;
+  out.innerHTML =
+    `<b style="color:var(--ok);">Position optimale : d<sub>av</sub> = ${best.dAv} mm</b> (marge min +${best.minMarg.toFixed(0)} mm)<br>` +
+    `Déployé +${best.wc.flatDeployed.margAv.toFixed(0)} · Rampe +15% +${best.wc.rampUpFolded.margAr.toFixed(0)} · Freinage −15% +${best.wc.rampDownBrake.margAv.toFixed(0)} mm`;
   saveStudyToHistory(`Étape 1 · Basculement (d_av=${best.dAv})`, true);
 }
 
@@ -2698,18 +2688,29 @@ function projectObjToScreen(obj, localVec) {
 function updateProjectedLabels() {
   if (!state.ui.showLabels || !lastPts) { labelsLayer.innerHTML = ""; return; }
   const p = state.params, pts = lastPts, zP = -28, items = [];
-  if (state.appMode === "simulation" || state.appMode === "prediction") {
-    if (state.ui.showRepere) {
-      items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0 + 132, zP), text: "X", cls: "tag-axis-x" });
-      items.push({ obj: armMountGroup, pos: new THREE.Vector3(132, p.h0, zP), text: "Y", cls: "tag-axis-y" });
-    }
+  if (state.appMode === "simulation") {
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0 + 142, zP), text: "X (vertical)", cls: "tag-axis-x" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(145, p.h0, zP), text: "Y (horizontal)", cls: "tag-axis-y" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0, zP + 96), text: "Z (moteurs)", cls: "tag-axis-z" });
+    for (const tk of tickWorldPoints) items.push({ obj: armMountGroup, pos: tk.pos, text: tk.text, cls: "tag-tick" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(0, p.h0, -14), text: "O", cls: "tag-pivot" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.A.y, p.h0 + pts.A.x, -14), text: "A", cls: "tag-pivot" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.I.y, p.h0 + pts.I.x, 24), text: "I", cls: "tag-pivot" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.J.y, p.h0 + pts.J.x, 16), text: "J", cls: "tag-pivot" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.B.y, p.h0 + pts.B.x - 18, 12), text: "B (poignet)", cls: "tag-wrist" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y, p.h0 + pts.M.x + 20, 0), text: `M (${pts.M.x.toFixed(0)}, ${pts.M.y.toFixed(0)})`, cls: "tag-effector" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y * 0.5, p.h0 + pts.M.x + 10, zP), text: `y<sub>M</sub> = ${pts.M.y.toFixed(1)} mm`, cls: "tag-dim-y" });
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y + 42, p.h0 + pts.M.x * 0.5, zP), text: `x<sub>M</sub> = ${pts.M.x.toFixed(1)} mm`, cls: "tag-dim-x" });
+    const mid1 = Math.PI / 2 - state.t1 * 0.5;
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(84 * Math.cos(mid1), p.h0 + 84 * Math.sin(mid1), zP), text: `θ<sub>1</sub> = ${deg(state.t1).toFixed(1)}°`, cls: "tag-angle" });
+    const mid4 = Math.PI + state.t4 * 0.5;
+    items.push({ obj: armMountGroup, pos: new THREE.Vector3(64 * Math.cos(mid4), p.h0 + 64 * Math.sin(mid4), zP), text: `θ<sub>4</sub> = ${deg(state.t4).toFixed(1)}°`, cls: "tag-angle" });
+  } else if (state.appMode === "prediction") {
     items.push({ obj: armMountGroup, pos: new THREE.Vector3(pts.M.y, p.h0 + pts.M.x + 18, 0), text: `M (${pts.M.x.toFixed(0)}, ${pts.M.y.toFixed(0)})`, cls: "tag-effector" });
-  }
-  if (state.appMode === "tipping" && state.lastStability && state.ui.showCoG) {
+  } else if (state.appMode === "tipping" && state.lastStability && state.ui.showCoG) {
     const s = state.lastStability;
     items.push({ obj: roverTippingGroup, pos: new THREE.Vector3(s.cog.x, s.cog.y + 20, s.cog.z), text: `CoG ${s.mTot.toFixed(1)} kg`, cls: s.stable ? "tag-cog" : "tag-cog-err" });
-  }
-  if (state.appMode === "mission") {
+  } else if (state.appMode === "mission") {
     items.push({ obj: roverTippingGroup, pos: new THREE.Vector3(126, ROVER_GEO.pivotAxisY + 26, 0), text: `α = ${deg(state.suspension.alphaPivot).toFixed(1)}°`, cls: "tag-susp" });
   }
   let html = "";
@@ -2766,7 +2767,15 @@ function setAppMode(mode) {
   }
 
   syncRoverMountPosition(); syncOverlays();
-  if (mode === "simulation") setCameraPreset("iso");
+  if (mode === "simulation") {
+    const chk = checkPosePhysicalConstraints(state.t1, state.t4, state.t3, state.params, state.rover.dAv, state.rover.hRover, false);
+    if (!chk.ok) { state.t1 = rad(10); state.t4 = rad(-22); state.t3 = rad(-22); }
+    for (const [k, r] of [["t1", state.t1], ["t4", state.t4], ["t3", state.t3]]) {
+      document.getElementById("sl-" + k).value = deg(r); document.getElementById("num-" + k).value = deg(r).toFixed(1);
+    }
+    camera.position.set(-220, 265, 470); controls.target.set(85, 150, 0); controls.update();
+    updateUI();
+  }
   else if (mode === "prediction") { recomputePredictionWorkspace(); updateTippingStudy(); camera.position.set(-280, 350, 680); controls.target.set(80, 140, 0); controls.update(); }
   else if (mode === "tipping") { applyTippingScenario("deployed"); camera.position.set(-220, 330, 740); controls.target.set(20, 130, 0); controls.update(); }
   else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); camera.position.set(-540, 540, 860); controls.target.set(160, 110, 0); controls.update(); }
@@ -2981,13 +2990,6 @@ window.addEventListener("keydown", e => {
   pressedKeys.add(k);
 });
 window.addEventListener("keyup", e => pressedKeys.delete(e.key.toLowerCase()));
-
-function toggleOption(key) {
-  state.ui[key] = !state.ui[key];
-  const map = { followCam: "tb-follow", showLabels: "tb-labels", showRepere: "tb-repere", showCoG: "tb-cog" };
-  const btn = document.getElementById(map[key]); if (btn) btn.classList.toggle("active", state.ui[key]);
-  syncOverlays(); if (key === "showCoG" && state.appMode !== "simulation") updateTippingStudy();
-}
 
 function setCameraPreset(preset) {
   const rx = state.appMode === "mission" ? state.mission.pose.x : 0;

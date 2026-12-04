@@ -544,6 +544,7 @@
             <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.5" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.5" value="-22" oninput="onAngleInput('t4', this.value)"></div>
             <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
             <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
+            <button class="btn btn-ghost btn-sm" style="width:100%; margin-top:4px;" onclick="homeArmToLimitSwitches()">🏠 Initialiser sur butées (FC1 / FC2)</button>
           </div>
 
           <div id="panel-mgi" style="display:none;">
@@ -646,11 +647,6 @@
             </div>
           </div>
           <div id="rover-cog-auto" class="sync-strip" style="margin-top:8px; margin-bottom:0;"></div>
-          <div class="ctrl"><label>Électricité incluse (kg)</label><input type="range" id="sl-melectrical" min="0" max="3" step="0.1" value="1.0" oninput="onMassInput('mElectrical', this.value)"><input type="number" id="num-melectrical" min="0" max="3" step="0.1" value="1.0" oninput="onMassInput('mElectrical', this.value)"></div>
-          <div class="ctrl"><label>Boîtier X (avant +, mm)</label><input type="range" id="sl-elec-x" min="-200" max="200" step="5" value="-25" oninput="onElectricalPositionInput('x', this.value)"><input type="number" id="num-elec-x" step="5" value="-25" oninput="onElectricalPositionInput('x', this.value)"></div>
-          <div class="ctrl"><label>Hauteur Y (mm)</label><input type="range" id="sl-elec-y" min="40" max="220" step="5" value="105" oninput="onElectricalPositionInput('y', this.value)"><input type="number" id="num-elec-y" step="5" value="105" oninput="onElectricalPositionInput('y', this.value)"></div>
-          <div class="ctrl"><label>Latéral Z (mm)</label><input type="range" id="sl-elec-z" min="-150" max="150" step="5" value="0" oninput="onElectricalPositionInput('z', this.value)"><input type="number" id="num-elec-z" step="5" value="0" oninput="onElectricalPositionInput('z', this.value)"></div>
-          <div class="diag">La masse électrique est comprise dans « Maquette » ; le reste conserve le CoG CAO.</div>
         </section>
 
         <section class="sec">
@@ -878,8 +874,8 @@ const ROVER_GEO = {
 
 const state = {
   params: { L1: 185, L2: 265, L3: 65, a: 55, h0: 56, t1Min: -22, t1Max: 75, t4Min: -75, t4Max: 16, t3Max: 120 },
-  rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0, electricalBox: { x: -25, y: 105, z: 0 } },
-  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, mElectrical: 1.0, slopePct: 0, brakeTorqueNm: 0.0, frictionMu: 0.6, moveDuration: 2.0 },
+  rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0 },
+  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, slopePct: 0, brakeTorqueNm: 0.0, frictionMu: 0.6, moveDuration: 2.0 },
   tippingPriority: -1,
   gripperHalfGap: 18,
   suspension: { benchMode: "off", bumpH: 0, oscillating: false, oscPhase: 0, alphaPivot: 0, rearRoll: 0, pitch: 0, wheelsOnGround: 4 },
@@ -899,8 +895,9 @@ const state = {
   t3: -22 * Math.PI / 180,
   target: { xm: 134.2, ym: 327.2, phi: 90 * Math.PI / 180 },
   mgiOk: true, fc1Active: false, fc2Active: false, chassisBlocked: false,
-  fc1Roller: { x: -37, y: 27.5, r: 3.2 },
-  fc2Roller: { x: -52, y: 27.5, r: 3.2 },
+  // Coordonnées exactes des 2 galets fin de course extraites de Bras Prototype/Assemblage Bras Prototype.SLDASM
+  fc1Roller: { x: -66.1, y: 33.6, r: 2.3 },
+  fc2Roller: { x: -65.4, y: 33.6, r: 2.3 },
   lastStability: null,
   lastDynamicStability: null,
   lastInterferences: [],
@@ -945,33 +942,57 @@ function mgi3DDL(xM, yM, phi, p, config = "coude_haut") {
 }
 
 function clearanceBras1TabToFC1(t1, p) {
+  // Distance exacte du galet FC1 (SolidWorks) à la patte arrière de Bras 1 (u ∈ [-15, 15], v ∈ [15, 70])
   const r = state.fc1Roller;
-  let minC = 1e9;
-  for (let v = 12; v <= 48; v += 3) {
-    const wx = -12.5 * Math.sin(t1) - v * Math.cos(t1);
-    const wy = p.h0 - 12.5 * Math.cos(t1) + v * Math.sin(t1);
-    minC = Math.min(minC, Math.hypot(wx - r.x, wy - r.y) - r.r);
-    if (Math.abs(wx - r.x) < 12) minC = Math.min(minC, wy - (r.y + r.r));
+  const dx = r.x, dy = r.y - p.h0;
+  const ang = Math.PI / 2 - t1;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const lx = dx * ca + dy * sa;
+  const ly = -dx * sa + dy * ca;
+  if (lx >= -15 && lx <= 15 && ly >= 15 && ly <= 70) {
+    return -r.r - Math.min(lx + 15, 15 - lx, ly - 15, 70 - ly);
   }
-  return minC;
+  const cx = clamp(lx, -15, 15), cy = clamp(ly, 15, 70);
+  return Math.hypot(lx - cx, ly - cy) - r.r;
 }
 
 function clearanceBielleIToFC2(t4, p) {
+  // Distance exacte du galet FC2 (SolidWorks) à la manivelle (segment [0, a], demi-largeur 15 mm)
   const r = state.fc2Roller;
-  const wx = -p.a * Math.cos(t4), wy = p.h0 - p.a * Math.sin(t4);
-  const d = Math.hypot(wx - r.x, wy - r.y) - (11.8 + r.r);
-  return Math.abs(wx - r.x) < 18 ? Math.min(d, (wy - 11.8) - (r.y + r.r)) : d;
+  const dx = r.x, dy = r.y - p.h0;
+  const ang = t4 + Math.PI;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const lx = dx * ca + dy * sa;
+  const ly = -dx * sa + dy * ca;
+  const cx = clamp(lx, 0, p.a);
+  return Math.hypot(lx - cx, ly) - (15.0 + r.r);
 }
 
 function updatePhysicalStopAngles() {
   const p = state.params;
-  state.fc2Roller.x = -Math.max(36, p.a - 3);
-  let lo = rad(-75), hi = rad(15);
-  for (let i = 0; i < 24; i++) { const m = 0.5 * (lo + hi); if (clearanceBras1TabToFC1(m, p) <= 0) lo = m; else hi = m; }
+  const dh0 = p.h0 - 56.0;
+  state.fc1Roller = { x: -66.1, y: 33.6 + dh0, r: 2.3 };
+  state.fc2Roller = { x: -65.4, y: 33.6 + dh0, r: 2.3 };
+  let lo = rad(-60), hi = rad(30);
+  for (let i = 0; i < 28; i++) { const m = 0.5 * (lo + hi); if (clearanceBras1TabToFC1(m, p) <= 0) lo = m; else hi = m; }
   p.t1Min = deg(hi);
-  lo = rad(-25); hi = rad(75);
-  for (let i = 0; i < 24; i++) { const m = 0.5 * (lo + hi); if (clearanceBielleIToFC2(m, p) <= 0) hi = m; else lo = m; }
+  lo = rad(-30); hi = rad(60);
+  for (let i = 0; i < 28; i++) { const m = 0.5 * (lo + hi); if (clearanceBielleIToFC2(m, p) <= 0) hi = m; else lo = m; }
   p.t4Max = deg(lo);
+  const sl1 = document.getElementById("sl-t1"), sl4 = document.getElementById("sl-t4");
+  if (sl1) sl1.min = p.t1Min.toFixed(1);
+  if (sl4) sl4.max = p.t4Max.toFixed(1);
+}
+
+function homeArmToLimitSwitches() {
+  updatePhysicalStopAngles();
+  state.t1 = rad(state.params.t1Min);
+  state.t4 = rad(state.params.t4Max);
+  state.t3 = 0;
+  state.fc1Active = true;
+  state.fc2Active = true;
+  updateUI();
+  updateTippingStudy();
 }
 
 /**
@@ -1188,7 +1209,6 @@ function getStabilityComponents(ov = {}) {
   const wAx1 = 0.0546;
   const wAx2Gr = 0.0546 + 0.070;
   const kArm = m.mArm / (wBase + wBras1 + wManiv + wBiell + wBras2 + wAx1 + wAx2Gr);
-  const electricalMass = clamp(m.mElectrical || 0, 0, m.mRover);
   const pBase = { x: xO - dir * 18, y: rv.hRover + p.h0 * 0.72, z: zLat };
   const pBras1 = toR(0.45 * pts.A.x, 0.45 * pts.A.y);
   const pManiv = toR(0.42 * pts.I.x, 0.42 * pts.I.y);
@@ -1198,11 +1218,9 @@ function getStabilityComponents(ov = {}) {
   const pAx1 = toR(pts.B.x, pts.B.y);
   const pAx2Gr = toR(pts.B.x + 0.52 * (pts.M.x - pts.B.x), pts.B.y + 0.52 * (pts.M.y - pts.B.y));
   const pObj = toR(pts.M.x, pts.M.y);
-  const box = rv.electricalBox;
 
   return [
-    { m: m.mRover - electricalMass, x: roverCadCoG.x, y: roverCadCoG.y, z: roverCadCoG.z },
-    { m: electricalMass, x: box.x, y: box.y, z: box.z },
+    { m: m.mRover, x: roverCadCoG.x, y: roverCadCoG.y, z: roverCadCoG.z },
     { m: wBase * kArm, x: pBase.x, y: pBase.y, z: pBase.z, moving: true },
     { m: wBras1 * kArm, x: pBras1.x, y: pBras1.y, z: pBras1.z, moving: true },
     { m: wManiv * kArm, x: pManiv.x, y: pManiv.y, z: pManiv.z, moving: true },
@@ -1974,15 +1992,6 @@ function rebuildRoverAndCDC() {
   while (cdcGroup.children.length) cdcGroup.remove(cdcGroup.children[0]);
   const rv = state.rover;
   roverBodyGroup.add(getOrBuildArticulatedRover().root);
-  const electricalBox = new THREE.Group();
-  const electricalHousing = new THREE.Mesh(new THREE.BoxGeometry(76, 48, 82), MAT_ROVER.battery);
-  electricalBox.add(electricalHousing);
-  electricalBox.add(new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(76, 48, 82)),
-    new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.8 })
-  ));
-  electricalBox.position.set(rv.electricalBox.x, rv.electricalBox.y, rv.electricalBox.z);
-  roverBodyGroup.add(electricalBox);
 
   const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
   cdcGroup.add(new THREE.Line(
@@ -2628,7 +2637,7 @@ function updateTippingStudy() {
   if (dynSummary) {
     dynSummary.innerHTML = dynamic.stable
       ? `<b style="color:var(--ok);">Aucun basculement détecté sur ${dynamic.sampleCount} poses.</b> Pose critique : ${dynamic.worst.tipMode.toLowerCase()}, marge ${dynamic.minMargin >= 0 ? "+" : ""}${dynamic.minMargin.toFixed(0)} mm.`
-      : `<b style="color:var(--err);">Risque de ${dynamic.worst.tipMode.toLowerCase()} détecté.</b> Réduire la portée, déplacer le boîtier vers l’arrière/bas ou diminuer le couple de freinage.`;
+      : `<b style="color:var(--err);">Risque de ${dynamic.worst.tipMode.toLowerCase()} détecté.</b> Réduire la portée, ajuster d<sub>av</sub> ou diminuer le couple de freinage.`;
   }
   setK("tip-cog-xy", `${stab.cog.x.toFixed(0)}, ${stab.cog.y.toFixed(0)} mm`);
   setK("tip-kstab", kTxt, kCol);
@@ -2916,7 +2925,7 @@ function buildCurrentStudySnapshot(label) {
     date: new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
     label: label || `Étude #${state.history.length + 1}`,
     params: { L1: state.params.L1, L2: state.params.L2, L3: state.params.L3, a: state.params.a, h0: state.params.h0 },
-    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, electricalBox: { ...state.rover.electricalBox }, phiDeg: Math.round(deg(state.target.phi || rad(90))) },
+    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, phiDeg: Math.round(deg(state.target.phi || rad(90))) },
     tippingPriority: state.tippingPriority,
     mass: { ...state.mass },
     results: {
@@ -2963,7 +2972,6 @@ function restoreStudyFromHistory(id) {
   state.rover.zLat = item.rover.zLat;
   state.rover.objD = item.rover.objD;
   state.rover.objZPlat = item.rover.objZPlat;
-  if (item.rover.electricalBox) Object.assign(state.rover.electricalBox, item.rover.electricalBox);
   state.tippingPriority = item.tippingPriority === 1 ? 1 : -1;
   state.target.phi = rad(item.rover.phiDeg || 90);
   Object.assign(state.mass, item.mass);
@@ -2984,10 +2992,6 @@ function restoreStudyFromHistory(id) {
   document.getElementById("btn-dir-fwd").classList.toggle("active", state.rover.dir === 1);
   document.getElementById("btn-dir-rev").classList.toggle("active", state.rover.dir === -1);
   setTippingPriority(state.tippingPriority);
-  for (const axis of ["x", "y", "z"]) {
-    document.getElementById(`sl-elec-${axis}`).value = state.rover.electricalBox[axis];
-    document.getElementById(`num-elec-${axis}`).value = state.rover.electricalBox[axis];
-  }
   syncMassInputsUI();
 
   rebuildMechanicalAssembly();
@@ -3364,9 +3368,8 @@ function simulateGraspObject() {
 function syncMassInputsUI() {
   for (const [k, v] of [
     ["mrover", state.mass.mRover], ["marm", state.mass.mArm], ["mobj", state.mass.mObjG],
-    ["melectrical", state.mass.mElectrical], ["slope", state.mass.slopePct],
-    ["brake", state.mass.brakeTorqueNm], ["friction", state.mass.frictionMu],
-    ["move-duration", state.mass.moveDuration],
+    ["slope", state.mass.slopePct], ["brake", state.mass.brakeTorqueNm],
+    ["friction", state.mass.frictionMu], ["move-duration", state.mass.moveDuration],
   ]) {
     const sl = document.getElementById("sl-" + k), nm = document.getElementById("num-" + k);
     if (sl) sl.value = v; if (nm) nm.value = v;
@@ -3375,25 +3378,12 @@ function syncMassInputsUI() {
 
 function onMassInput(field, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
-  if (field === "mElectrical") state.mass.mElectrical = clamp(v, 0, state.mass.mRover);
-  else if (field === "mRover") {
-    state.mass.mRover = clamp(v, 1.5, 11);
-    state.mass.mElectrical = Math.min(state.mass.mElectrical, state.mass.mRover);
-  } else if (field === "brakeTorqueNm") state.mass.brakeTorqueNm = clamp(v, 0, 2);
+  if (field === "mRover") state.mass.mRover = clamp(v, 1.5, 11);
+  else if (field === "brakeTorqueNm") state.mass.brakeTorqueNm = clamp(v, 0, 2);
   else if (field === "frictionMu") state.mass.frictionMu = clamp(v, 0.2, 0.9);
   else if (field === "moveDuration") state.mass.moveDuration = clamp(v, 0.5, 5);
   else state.mass[field] = v;
   syncMassInputsUI(); updateTippingStudy();
-}
-
-function onElectricalPositionInput(axis, val) {
-  const v = parseFloat(val); if (Number.isNaN(v)) return;
-  const limits = { x: [-200, 200], y: [40, 220], z: [-150, 150] };
-  state.rover.electricalBox[axis] = clamp(v, limits[axis][0], limits[axis][1]);
-  for (const id of [`sl-elec-${axis}`, `num-elec-${axis}`]) {
-    const el = document.getElementById(id); if (el) el.value = state.rover.electricalBox[axis];
-  }
-  rebuildRoverAndCDC(); updateTippingStudy();
 }
 
 function setTippingPriority(dir) {

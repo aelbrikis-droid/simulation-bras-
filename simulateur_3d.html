@@ -1725,9 +1725,9 @@ function getSolidWorksArmMaterial(token) {
   } else if (key === "wood_maniv") {
     mat = new THREE.MeshStandardMaterial({ map: createWoodTexture("#946030", "#653c18", 25), roughness: 0.66, metalness: 0.04 });
   } else if (key === "nema_stator") {
-    mat = new THREE.MeshStandardMaterial({ color: 0x1e222a, roughness: 0.50, metalness: 0.25 });
+    mat = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.48, metalness: 0.22 });
   } else if (key === "nema_cap") {
-    mat = new THREE.MeshStandardMaterial({ color: 0x969ea8, roughness: 0.34, metalness: 0.62 });
+    mat = new THREE.MeshStandardMaterial({ color: 0x8c94a0, roughness: 0.34, metalness: 0.58 });
   } else if (key === "motor_support") {
     mat = new THREE.MeshStandardMaterial({ color: 0x7b818a, roughness: 0.55, metalness: 0.22 });
   } else if (key === "alu_bracket") {
@@ -1779,8 +1779,8 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     geom.computeVertexNormals();
     const mesh = new THREE.Mesh(geom, getSolidWorksArmMaterial(sm.c));
     mesh.castShadow = true; mesh.receiveShadow = true;
-    if (opts.addEdges && sm.nT < 2500) {
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), isWood ? MAT.edgeLine : MAT.metalEdge));
+    if (opts.addEdges && (sm.nT < 2500 || sm.c === "nema_stator" || sm.c === "nema_cap")) {
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 30), isWood ? MAT.edgeLine : MAT.metalEdge));
     }
     grp.add(mesh);
   }

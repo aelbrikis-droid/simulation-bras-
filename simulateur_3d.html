@@ -457,10 +457,10 @@
     </div>
 
     <nav class="top-nav">
-      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">1. Bras</button>
-      <button id="btn-app-pred" class="nav-btn active" data-mode="prediction" onclick="setAppMode('prediction')">2. Implantation</button>
-      <button id="btn-app-tip"  class="nav-btn" data-mode="tipping" onclick="setAppMode('tipping')">3. Basculement</button>
-      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">4. Mission</button>
+      <button id="btn-app-tip"  class="nav-btn active" data-mode="tipping" onclick="setAppMode('tipping')">1. Basculement</button>
+      <button id="btn-app-pred" class="nav-btn" data-mode="prediction" onclick="setAppMode('prediction')">2. Longueurs</button>
+      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">3. Mission</button>
+      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">4. Bras</button>
       <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique <span id="hist-count" class="nav-cnt">0</span></button>
     </nav>
 
@@ -554,7 +554,7 @@
       <div id="view-simulation" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">1 · Cinématique 3 DDL</span>
+            <span class="sec-title">4 · Cinématique 3 DDL</span>
             <span id="status-badge" class="badge badge-ok">NOMINAL</span>
           </div>
 
@@ -590,33 +590,31 @@
             <div class="kpi"><div class="kpi-l">φ</div><div id="out-phi" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">Z<sub>sol</sub></div><div id="out-zsol" class="kpi-v">—</div></div>
           </div>
-          <button class="btn btn-ghost" onclick="setAppMode('prediction')">Étape suivante : Implantation →</button>
+          <button class="btn btn-ghost" onclick="setAppMode('tipping')">← Étape 1 : Basculement</button>
         </section>
       </div>
 
-      <!-- 2. IMPLANTATION & OPTIMISATION LONGUEURS -->
-      <div id="view-prediction">
+      <!-- 2. LONGUEURS DU BRAS, SAISIE CDC & BRAS REPLIÉ (UTILISE d_av DE L'ÉTAPE 1) -->
+      <div id="view-prediction" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">2 · Implantation sur Rover</span>
+            <span class="sec-title">2 · Longueurs &amp; Saisie CDC</span>
             <span id="pred-badge" class="badge badge-ok">CDC 100%</span>
           </div>
 
-          <div class="seg">
-            <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
-            <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
-          </div>
+          <div id="pred-pos-strip" class="sync-strip"></div>
 
           <div class="ctrl"><label>Retrait d<sub>av</sub> (mm)</label><input type="range" id="sl-dav" min="35" max="360" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Latéral z<sub>lat</sub> (mm)</label><input type="range" id="sl-zlat" min="-70" max="70" step="2" value="0" oninput="onRoverMountInput('zlat', this.value)"><input type="number" id="num-zlat" step="2" value="0" oninput="onRoverMountInput('zlat', this.value)"></div>
           <div class="ctrl"><label>Angle φ (°)</label><input type="range" id="sl-pred-phi" min="0" max="180" step="2" value="90" oninput="onPredPhiInput(this.value)"><input type="number" id="num-pred-phi" step="2" value="90" oninput="onPredPhiInput(this.value)"></div>
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Espace de travail &amp; Optimisation</span></div>
+          <div class="sec-head"><span class="sec-title">Optimisation (Saisie + Bras replié)</span></div>
           <div class="kpi-grid">
             <div class="kpi"><div class="kpi-l">Zone CDC 5×5</div><div id="cdc-cov" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">Portée D / AV</div><div id="pred-drange" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">Hauteur plié</div><div id="pred-fold-h" class="kpi-v">—</div></div>
+            <div class="kpi"><div class="kpi-l">Gabarit plié X</div><div id="pred-fold-x" class="kpi-v">—</div></div>
           </div>
 
           <canvas id="ws-canvas-2d" class="chart" width="336" height="158"></canvas>
@@ -625,10 +623,11 @@
             <span><i class="sw" style="background:#f97316;"></i>Bloqué</span>
             <span><i class="sw" style="background:#10b981;"></i>Zone CDC</span>
           </div>
-          <div class="btn-2">
+          <div class="btn-2" style="margin-bottom:6px;">
             <button class="btn" onclick="optimizeArmForCDC()">Optimiser L₁,L₂,L₃</button>
-            <button class="btn btn-ghost" onclick="setAppMode('tipping')">Basculement →</button>
+            <button class="btn btn-ghost" onclick="previewFoldedArmOnRover()">Voir bras replié</button>
           </div>
+          <button class="btn btn-ok" onclick="launchMissionFromCurrentStudy()">Étape 3 : Tester Mission →</button>
         </section>
 
         <section class="sec">
@@ -646,16 +645,15 @@
         </section>
       </div>
 
-      <!-- 3. ÉTUDE DE BASCULEMENT -->
-      <div id="view-tipping" style="display:none;">
+      <!-- 1. ÉTUDE DE BASCULEMENT & POSITIONNEMENT DU BRAS -->
+      <div id="view-tipping">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">3 · Masses (CDC ≤ 12 kg)</span>
+            <span class="sec-title">1 · Masses (CDC ≤ 12 kg)</span>
             <span id="tip-mass-badge" class="badge badge-ok">≤ 12 KG</span>
           </div>
 
-          <div class="ctrl"><label>Maquette (kg)</label><input type="range" id="sl-mrover" min="1.5" max="10.5" step="0.1" value="5.5" oninput="onMassInput('mRover', this.value)"><input type="number" id="num-mrover" step="0.1" value="5.5" oninput="onMassInput('mRover', this.value)"></div>
-          <div class="ctrl"><label>Batterie (kg)</label><input type="range" id="sl-mbat" min="0.2" max="4.5" step="0.1" value="1.4" oninput="onMassInput('mBat', this.value)"><input type="number" id="num-mbat" step="0.1" value="1.4" oninput="onMassInput('mBat', this.value)"></div>
+          <div class="ctrl"><label>Maquette (kg)</label><input type="range" id="sl-mrover" min="1.5" max="11.0" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"><input type="number" id="num-mrover" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"></div>
           <div class="ctrl"><label>Bras (kg)</label><input type="range" id="sl-marm" min="0.3" max="5.0" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"><input type="number" id="num-marm" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"></div>
           <div class="ctrl"><label>Objet (g)</label><input type="range" id="sl-mobj" min="0" max="500" step="10" value="100" oninput="onMassInput('mObjG', this.value)"><input type="number" id="num-mobj" step="10" value="100" oninput="onMassInput('mObjG', this.value)"></div>
 
@@ -673,7 +671,6 @@
             </div>
             <div class="mass-track">
               <div id="mseg-rover" style="background:#475569;"></div>
-              <div id="mseg-bat"   style="background:#0284c7;"></div>
               <div id="mseg-arm"   style="background:#d97706;"></div>
               <div id="mseg-obj"   style="background:#06b6d4;"></div>
             </div>
@@ -681,9 +678,13 @@
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Positionnement &amp; Pente</span></div>
+          <div class="sec-head"><span class="sec-title">Position bras &amp; Pente</span></div>
+          <div class="seg">
+            <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
+            <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
+          </div>
           <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="35" max="360" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Batterie x<sub>bat</sub> (mm)</label><input type="range" id="sl-xbat" min="-208" max="62" step="4" value="-170" oninput="onMassInput('xBat', this.value)"><input type="number" id="num-xbat" step="4" value="-170" oninput="onMassInput('xBat', this.value)"></div>
+          <div class="ctrl"><label>Latéral z<sub>lat</sub> (mm)</label><input type="range" id="sl-zlat" min="-70" max="70" step="2" value="0" oninput="onRoverMountInput('zlat', this.value)"><input type="number" id="num-zlat" step="2" value="0" oninput="onRoverMountInput('zlat', this.value)"></div>
           <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Freinage (m/s²)</label><input type="range" id="sl-brake" min="-2.0" max="3.0" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"><input type="number" id="num-brake" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"></div>
 
@@ -694,7 +695,7 @@
           </div>
           <div class="btn-2">
             <button class="btn btn-warn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub></button>
-            <button class="btn btn-ok" onclick="launchMissionFromCurrentStudy()">Tester Mission →</button>
+            <button class="btn" onclick="setAppMode('prediction')">Étape 2 : Longueurs →</button>
           </div>
           <div id="tip-opt-out" class="diag" style="display:none;"></div>
         </section>
@@ -738,7 +739,7 @@
       <div id="view-mission" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">4 · Mission CDC (paramètres synchronisés)</span>
+            <span class="sec-title">3 · Mission CDC (paramètres synchronisés)</span>
             <span id="mis-status-badge" class="badge badge-ok">PRÊT</span>
           </div>
 
@@ -877,15 +878,12 @@ const ROVER_GEO = {
   pivotAxisZ: -0.5,
   pivotMaxDeg: 15.0,
   hRover: 113.0,
-  batHalfLen: 57.5,
-  batHalfW: 65.0,
-  batTopY: 185.0,
 };
 
 const state = {
   params: { L1: 185, L2: 265, L3: 65, a: 55, h0: 57, t1Min: -22, t1Max: 75, t4Min: -75, t4Max: 16, t3Max: 120 },
   rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0 },
-  mass: { mRover: 5.5, mBat: 1.4, mArm: 1.8, mObjG: 100, xGr: -35, yGr: 78, xBat: -170, yBat: 142, slopePct: 0, brakeAcc: 0.0 },
+  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, xGr: -55, yGr: 88, slopePct: 0, brakeAcc: 0.0 },
   suspension: { benchMode: "off", bumpH: 0, oscillating: false, oscPhase: 0, alphaPivot: 0, rearRoll: 0, pitch: 0, wheelsOnGround: 4 },
   mission: {
     playing: false, step: 1, t: 0, speedMult: 1.0, roverSpeedMs: 0.25,
@@ -896,7 +894,7 @@ const state = {
     minWallClearMm: 999,
   },
   ui: { followCam: true, showLabels: true, showRepere: true, showCoG: true },
-  appMode: "prediction",
+  appMode: "tipping",
   simMode: "mgd",
   t1: 10 * Math.PI / 180,
   t4: -22 * Math.PI / 180,
@@ -1075,101 +1073,33 @@ function evaluateCDC(p, dAv, hRover, phiRad) {
 }
 
 // ============================================================================
-// 3. DÉTECTION & CORRECTION DES INTERFÉRENCES DE MATIÈRE (CHÂSSIS / BATTERIE / PIVOT / BRAS)
+// 3. DÉTECTION & CORRECTION DES INTERFÉRENCES DE MATIÈRE (CHÂSSIS / PIVOT / BRAS)
 // ============================================================================
-function checkAssemblyInterferences(dAvOv = null, xBatOv = null) {
-  const rv = state.rover, p = state.params;
+function checkAssemblyInterferences(dAvOv = null) {
+  const rv = state.rover;
   const dAv = dAvOv !== null ? dAvOv : rv.dAv;
-  const xBat = xBatOv !== null ? xBatOv : state.mass.xBat;
   const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
   const xO = edgeX - rv.dir * dAv;
 
-  // Emprise exacte de la plaque de base bois (195 × 190 mm, centrée en -22 selon sens bras)
   const baseMinX = rv.dir === 1 ? (xO - 119.5) : (xO - 75.5);
   const baseMaxX = rv.dir === 1 ? (xO + 75.5)  : (xO + 119.5);
-  const baseMinZ = rv.zLat - 95, baseMaxZ = rv.zLat + 95;
-
-  // Emprise exacte du pack batterie (115 × 130 mm)
-  const batMinX = xBat - ROVER_GEO.batHalfLen, batMaxX = xBat + ROVER_GEO.batHalfLen;
-  const batMinZ = -ROVER_GEO.batHalfW, batMaxZ = +ROVER_GEO.batHalfW;
-
   const issues = [];
 
-  // 1. Interférence Batterie ↔ Base du bras
-  const overlapX = Math.min(baseMaxX, batMaxX) - Math.max(baseMinX, batMinX);
-  const overlapZ = Math.min(baseMaxZ, batMaxZ) - Math.max(baseMinZ, batMinZ);
-  if (overlapX > -2 && overlapZ > 0) {
-    issues.push({ code: "BAT_BASE", msg: `Interférence Batterie ↔ Base bras (${Math.max(1, overlapX).toFixed(0)} mm)` });
-  }
-
-  // 2. Base du bras ↔ Articulation pivot avant (X > 121 mm)
   if (baseMaxX > ROVER_GEO.rearPlateFrontX + 2.0) {
     issues.push({ code: "BASE_PIVOT", msg: `Base bras chevauche le pivot avant (d_av ≥ 171 mm requis)` });
   }
-
-  // 3. Base du bras ↔ Bord arrière châssis (X < -267 mm)
   if (baseMinX < ROVER_GEO.rearX - 2.0) {
     issues.push({ code: "BASE_REAR", msg: `Base bras dépasse le bord arrière du châssis` });
   }
-
-  // 4. Batterie ↔ Bords châssis arrière rigide [-267, 121]
-  if (batMinX < ROVER_GEO.rearX - 1 || batMaxX > ROVER_GEO.rearPlateFrontX + 1) {
-    issues.push({ code: "BAT_CHASSIS", msg: `Batterie hors plateau arrière rigide` });
-  }
-
-  // 5. Bras (segments O-A-B-M) ↔ Pack batterie
-  const pts = mgd3DDL(state.t1, state.t4, state.t3, p);
-  const yO = rv.hRover + p.h0;
-  const segPts = [
-    { x: xO, y: yO },
-    { x: xO + rv.dir * pts.A.y, y: yO + pts.A.x },
-    { x: xO + rv.dir * pts.B.y, y: yO + pts.B.x },
-    { x: xO + rv.dir * pts.M.y, y: yO + pts.M.x },
-  ];
-  if (Math.abs(rv.zLat) < ROVER_GEO.batHalfW + 25) {
-    let armHitBat = false;
-    for (let s = 0; s < segPts.length - 1; s++) {
-      for (let k = 0; k <= 8; k++) {
-        const px = lerp(segPts[s].x, segPts[s + 1].x, k / 8);
-        const py = lerp(segPts[s].y, segPts[s + 1].y, k / 8);
-        if (px > batMinX - 8 && px < batMaxX + 8 && py < ROVER_GEO.batTopY + 6) armHitBat = true;
-      }
-    }
-    if (armHitBat) issues.push({ code: "ARM_BAT", msg: `Interférence bras ↔ pack batterie` });
-  }
-
   return issues;
 }
 
-/**
- * Calcule une position sûre de la batterie x_bat sans aucune interférence avec la base du bras.
- */
-function getSafeBatteryX(dAv, currentXBat) {
-  const rv = state.rover;
-  const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
-  const xO = edgeX - rv.dir * dAv;
-  const baseMinX = rv.dir === 1 ? (xO - 119.5) : (xO - 75.5);
-  const baseMaxX = rv.dir === 1 ? (xO + 75.5)  : (xO + 119.5);
-  const maxRearX = baseMinX - ROVER_GEO.batHalfLen - 10; // derrière la base (marge 10 mm)
-  const minFrontX = baseMaxX + ROVER_GEO.batHalfLen + 10; // devant la base (si bras très reculé)
-
-  if (currentXBat <= maxRearX && currentXBat >= -208) return currentXBat;
-  if (maxRearX >= -208) return Math.round(clamp(maxRearX, -208, 62));
-  if (minFrontX <= 62) return Math.round(clamp(minFrontX, -208, 62));
-  return -205;
-}
-
 function autoResolveInterferences() {
-  // 1. Placer d_av dans la zone châssis AR rigide si nécessaire
   if (state.rover.dir === 1 && state.rover.dAv < 172) state.rover.dAv = 175;
-  if (state.rover.dir === 1 && state.rover.dAv > 235) state.rover.dAv = 185;
-  // 2. Recaler x_bat sans collision avec la base
-  state.mass.xBat = getSafeBatteryX(state.rover.dAv, state.mass.xBat);
-  // 3. Mettre les inputs UI à jour
+  if (state.rover.dir === 1 && state.rover.dAv > 280) state.rover.dAv = 185;
   for (const id of ["sl-dav", "num-dav", "sl-tip-dav", "num-tip-dav"]) {
     const e = document.getElementById(id); if (e) e.value = state.rover.dAv;
   }
-  syncMassInputsUI();
   rebuildRoverAndCDC();
   recomputePredictionWorkspace();
   updateTippingStudy();
@@ -1184,7 +1114,6 @@ function computeStabilityAnalysis(ov = {}) {
   const dAv = ov.dAv !== undefined ? ov.dAv : rv.dAv;
   const dir = ov.dir !== undefined ? ov.dir : rv.dir;
   const zLat = ov.zLat !== undefined ? ov.zLat : rv.zLat;
-  const xBat = ov.xBat !== undefined ? ov.xBat : m.xBat;
   const t1 = ov.t1 !== undefined ? ov.t1 : state.t1;
   const t4 = ov.t4 !== undefined ? ov.t4 : state.t4;
   const t3 = ov.t3 !== undefined ? ov.t3 : state.t3;
@@ -1205,7 +1134,6 @@ function computeStabilityAnalysis(ov = {}) {
 
   const comps = [
     { m: m.mRover,       x: m.xGr,   y: m.yGr,   z: 0 },
-    { m: m.mBat,         x: xBat,    y: m.yBat,  z: 0 },
     { m: m.mArm * 0.48,  x: pBase.x, y: pBase.y, z: pBase.z },
     { m: m.mArm * 0.22,  x: pL1.x,   y: pL1.y,   z: pL1.z },
     { m: m.mArm * 0.18,  x: pL2.x,   y: pL2.y,   z: pL2.z },
@@ -1266,17 +1194,16 @@ function computeStabilityAnalysis(ov = {}) {
   };
 }
 
-function evaluateWorstCaseStabilityAtDav(dAv, xBatOv = null) {
+function evaluateWorstCaseStabilityAtDav(dAv) {
   const p = state.params, phiRad = state.target.phi || rad(90);
-  const xBat = xBatOv !== null ? xBatOv : getSafeBatteryX(dAv, state.mass.xBat);
   const res = mgi3DDL(40 - (state.rover.hRover + p.h0), dAv + 200, phiRad, p, "coude_haut");
   const flatDeployed = computeStabilityAnalysis({
-    dAv, xBat, t1: res.ok ? res.t1 : rad(35), t4: res.ok ? res.t4 : rad(-15), t3: res.ok ? res.t3 : rad(-15),
+    dAv, t1: res.ok ? res.t1 : rad(35), t4: res.ok ? res.t4 : rad(-15), t3: res.ok ? res.t3 : rad(-15),
     slopePct: 0, brakeAcc: 0, includeObj: true,
   });
   const f = getArmFoldedAngles(p, dAv);
-  const rampUpFolded = computeStabilityAnalysis({ dAv, xBat, t1: f.t1, t4: f.t4, t3: f.t3, slopePct: 15, brakeAcc: 0, includeObj: false });
-  return { flatDeployed, rampUpFolded, xBat };
+  const rampUpFolded = computeStabilityAnalysis({ dAv, t1: f.t1, t4: f.t4, t3: f.t3, slopePct: 15, brakeAcc: 0, includeObj: false });
+  return { flatDeployed, rampUpFolded };
 }
 
 // ============================================================================
@@ -1413,8 +1340,8 @@ roverTippingGroup.add(roverBodyGroup, armMountGroup, tippingOverlayGroup);
 roverWorldGroup.add(roverTippingGroup, cdcGroup);
 scene.add(roverWorldGroup, benchBumpGroup);
 
-let articulatedRover = null, batteryPackMesh = null, batteryBodyMesh = null;
-let usConeMesh = null, camConeMesh = null, statusLedMesh = null, pivotAxisVisual = null, benchBumpMesh = null;
+let articulatedRover = null;
+let usConeMesh = null, camConeMesh = null, pivotAxisVisual = null, benchBumpMesh = null;
 
 function decodeB64ToUint8(b64) {
   const bin = atob(b64), bytes = new Uint8Array(bin.length);
@@ -1512,17 +1439,6 @@ function getOrBuildArticulatedRover() {
     pivotAxisVisual.add(ring);
   }
   shaftGroup.add(pivotAxisVisual);
-
-  batteryPackMesh = new THREE.Group();
-  batteryBodyMesh = addMeshWithEdges(batteryPackMesh, new THREE.BoxGeometry(115, 48, 130), MAT_ROVER.battery);
-  batteryBodyMesh.position.set(0, 24, 0);
-  addMeshWithEdges(batteryPackMesh, new THREE.BoxGeometry(62, 16, 74), MAT.stator).position.set(0, 56, 0);
-  addMeshWithEdges(batteryPackMesh, new THREE.CylinderGeometry(11, 11, 10, 16), MAT.gripperTip).position.set(-28, 66, 38);
-  statusLedMesh = new THREE.Mesh(new THREE.SphereGeometry(5.5, 12, 12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
-  statusLedMesh.position.set(28, 66, -38);
-  batteryPackMesh.add(statusLedMesh);
-  batteryPackMesh.position.set(state.mass.xBat, ROVER_GEO.hRover, 0);
-  rearGroup.add(batteryPackMesh);
 
   addMeshWithEdges(frontPivotOffset, new THREE.BoxGeometry(10, 20, 44), MAT_ROVER.sensorBody).position.set(ROVER_GEO.frontX + 2, ROVER_GEO.hRover - 12, 0);
   for (const dz of [-12, 12]) {
@@ -1681,7 +1597,6 @@ function rebuildRoverAndCDC() {
   while (cdcGroup.children.length) cdcGroup.remove(cdcGroup.children[0]);
   const rv = state.rover;
   roverBodyGroup.add(getOrBuildArticulatedRover().root);
-  if (batteryPackMesh) batteryPackMesh.position.set(state.mass.xBat, ROVER_GEO.hRover, 0);
 
   const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
   cdcGroup.add(new THREE.Line(
@@ -2241,12 +2156,40 @@ function applyMissionFrame(ms) {
 // 8. MISE À JOUR BASCULEMENT, GRAPHIQUES 2D & SYNCHRONISATION GLOBALE
 // ============================================================================
 function updateMissionSyncStrip() {
-  const el = document.getElementById("mis-sync-strip");
-  if (!el) return;
   const p = state.params, rv = state.rover, s = state.lastStability || computeStabilityAnalysis();
-  el.innerHTML =
-    `<b>Étude active :</b> L₁=${p.L1} · L₂=${p.L2} · L₃=${p.L3} mm · d<sub>av</sub>=${rv.dAv} mm · x<sub>bat</sub>=${state.mass.xBat} mm<br>` +
-    `<b>Masse :</b> ${s.mTot.toFixed(2)} kg · <b>Objet :</b> D=${rv.objD} mm, Z=${rv.objZPlat} mm · <b>Interf. :</b> <span class="${state.lastInterferences.length ? 'c-err' : 'c-ok'}">${state.lastInterferences.length}</span>`;
+  const dirTxt = rv.dir === 1 ? "Avant (+X)" : "Arrière (−X)";
+  const elMis = document.getElementById("mis-sync-strip");
+  if (elMis) {
+    elMis.innerHTML =
+      `<b>Étude active :</b> d<sub>av</sub>=${rv.dAv} mm (${dirTxt}) · L₁=${p.L1}, L₂=${p.L2}, L₃=${p.L3} mm<br>` +
+      `<b>Masse :</b> ${s.mTot.toFixed(2)} kg · <b>Objet :</b> D=${rv.objD} mm, Z=${rv.objZPlat} mm · <b>Interf. :</b> <span class="${state.lastInterferences.length ? 'c-err' : 'c-ok'}">${state.lastInterferences.length}</span>`;
+  }
+  const elPred = document.getElementById("pred-pos-strip");
+  if (elPred) {
+    elPred.innerHTML = `<b>Position étape 1 :</b> d<sub>av</sub> = ${rv.dAv} mm · z<sub>lat</sub> = ${rv.zLat} mm · ${dirTxt}`;
+  }
+  const fh = document.getElementById("pred-fold-h");
+  if (fh) { fh.textContent = `${s.foldedHeightMm.toFixed(0)} mm`; fh.style.color = s.heightOk ? "var(--ok)" : "var(--err)"; }
+  const fx = document.getElementById("pred-fold-x");
+  if (fx) {
+    const over = Math.max(0, s.foldedMaxX - ROVER_GEO.frontX);
+    fx.textContent = over <= 5 ? `OK (${s.foldedMaxX.toFixed(0)} mm)` : `+${over.toFixed(0)} mm AV`;
+    fx.style.color = over <= 5 ? "var(--ok)" : "var(--warn)";
+  }
+}
+
+function previewFoldedArmOnRover() {
+  const f = getArmFoldedAngles();
+  state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3;
+  setGripperJawHalfGap(18);
+  updateUI();
+  updateTippingStudy();
+  const s = state.lastStability;
+  const out = document.getElementById("cdc-opt-out");
+  if (out && s) {
+    out.style.display = "block";
+    out.innerHTML = `<b style="color:${s.heightOk ? 'var(--ok)' : 'var(--err)'};">Bras replié (déplacement)</b> · H=${s.foldedHeightMm.toFixed(0)} mm (≤500) · X<sub>max</sub>=${s.foldedMaxX.toFixed(0)} mm (≤216)`;
+  }
 }
 
 function updateTippingStudy() {
@@ -2255,13 +2198,6 @@ function updateTippingStudy() {
   const intf = checkAssemblyInterferences();
   state.lastInterferences = intf;
 
-  if (batteryPackMesh) batteryPackMesh.position.set(state.mass.xBat, ROVER_GEO.hRover, 0);
-  if (batteryBodyMesh) {
-    const batHit = intf.some(i => i.code.startsWith("BAT") || i.code === "ARM_BAT");
-    batteryBodyMesh.material = batHit ? MAT_ROVER.batteryWarn : MAT_ROVER.battery;
-  }
-
-  // Bandeau d'alerte interférence de matière
   const iWrap = document.getElementById("global-intf-wrap");
   const iMsg = document.getElementById("global-intf-msg");
   if (iWrap && iMsg) {
@@ -2275,7 +2211,7 @@ function updateTippingStudy() {
   const mt = document.getElementById("mass-total-txt");
   if (mt) { mt.textContent = `${stab.mTot.toFixed(2)} / 12.00 kg`; mt.style.color = stab.massOk ? "var(--ok)" : "var(--err)"; }
   const setW = (id, v) => { const e = document.getElementById(id); if (e) e.style.width = `${(v * sc).toFixed(1)}%`; };
-  setW("mseg-rover", m.mRover); setW("mseg-bat", m.mBat); setW("mseg-arm", m.mArm); setW("mseg-obj", m.mObjG / 1000);
+  setW("mseg-rover", m.mRover); setW("mseg-arm", m.mArm); setW("mseg-obj", m.mObjG / 1000);
 
   const mb = document.getElementById("tip-mass-badge");
   if (mb) { mb.className = "badge " + (stab.massOk ? "badge-ok" : "badge-err"); mb.textContent = stab.massOk ? "≤ 12 KG" : "> 12 KG"; }
@@ -2347,7 +2283,7 @@ function drawTippingCurve2D() {
   for (let d = dMin; d <= dMax; d += 8) {
     const wc = evaluateWorstCaseStabilityAtDav(d);
     const ev = evaluateCDC(state.params, d, state.rover.hRover, phiRad);
-    const noIntf = checkAssemblyInterferences(d, wc.xBat).length === 0;
+    const noIntf = checkAssemblyInterferences(d).length === 0;
     ptsAv.push({ d, v: wc.flatDeployed.margAv }); ptsAr.push({ d, v: wc.rampUpFolded.margAr });
     if (ev.pct >= 100 && wc.flatDeployed.margAv > 30 && wc.rampUpFolded.margAr > 30 && noIntf) {
       g.fillStyle = "rgba(16, 185, 129, 0.22)";
@@ -2378,7 +2314,7 @@ function drawTippingCurve2D() {
 
 function updateCDCChecklist(stab, intf) {
   const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
-  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv, state.mass.xBat);
+  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
   const items = [
     { l: `Masse ≤ 12 kg (${stab.mTot.toFixed(2)} kg)`, ok: stab.massOk },
     { l: `Gabarit bras plié (${stab.foldedHeightMm.toFixed(0)} mm ≤ 500)`, ok: stab.heightOk && stab.foldedMaxX <= ROVER_GEO.frontX + 25 },
@@ -2399,22 +2335,19 @@ function optimizeArmPositionForStabilityAndCDC() {
   const phiRad = state.target.phi || rad(90);
   let best = null;
   for (let dAv = 120; dAv <= 280; dAv += 5) {
-    const safeBat = getSafeBatteryX(dAv, state.mass.xBat);
     const ev = evaluateCDC(state.params, dAv, state.rover.hRover, phiRad);
-    const wc = evaluateWorstCaseStabilityAtDav(dAv, safeBat);
-    const intfCnt = checkAssemblyInterferences(dAv, safeBat).length;
-    const score = ev.pct * 60 + Math.min(wc.flatDeployed.margAv, wc.rampUpFolded.margAr) * 2.5
-      - intfCnt * 1200 + (wc.flatDeployed.stable && wc.rampUpFolded.stable ? 500 : -2000);
-    if (!best || score > best.score) best = { dAv, safeBat, ev, wc, intfCnt, score };
+    const wc = evaluateWorstCaseStabilityAtDav(dAv);
+    const intfCnt = checkAssemblyInterferences(dAv).length;
+    const score = ev.pct * 50 + Math.min(wc.flatDeployed.margAv, wc.rampUpFolded.margAr) * 3.0
+      - intfCnt * 1200 + (wc.flatDeployed.stable && wc.rampUpFolded.stable ? 600 : -2000);
+    if (!best || score > best.score) best = { dAv, ev, wc, intfCnt, score };
   }
   if (!best) return;
-  state.mass.xBat = best.safeBat;
-  syncMassInputsUI();
   onRoverMountInput("dav", best.dAv);
   const out = document.getElementById("tip-opt-out");
   out.style.display = "block";
-  out.innerHTML = `<b style="color:var(--ok);">Optimal : d<sub>av</sub>=${best.dAv} · x<sub>bat</sub>=${best.safeBat} mm</b> · CDC ${best.ev.pct.toFixed(0)}% · Interf. ${best.intfCnt}`;
-  saveStudyToHistory(`Opt. Basculement (d_av=${best.dAv})`, true);
+  out.innerHTML = `<b style="color:var(--ok);">Position retenue : d<sub>av</sub>=${best.dAv} mm</b> · AV +${best.wc.flatDeployed.margAv.toFixed(0)} · AR15 +${best.wc.rampUpFolded.margAr.toFixed(0)} mm · Interf. ${best.intfCnt}`;
+  saveStudyToHistory(`Étape 1 · Basculement (d_av=${best.dAv})`, true);
 }
 
 function launchMissionFromCurrentStudy() {
@@ -2494,10 +2427,16 @@ function drawWorkspace2DMap(safePts, blockedPts) {
 function optimizeArmForCDC() {
   const phiRad = state.target.phi || rad(90), dAv = state.rover.dAv, hRover = state.rover.hRover;
   let best = null;
-  for (let L1 = 130; L1 <= 420; L1 += 15) for (let L2 = 160; L2 <= 460; L2 += 15) for (let L3 = 55; L3 <= 145; L3 += 10) {
-    const ev = evaluateCDC({ ...state.params, L1, L2, L3 }, dAv, hRover, phiRad);
-    const score = ev.pct * 2000 - (L1 + L2 + L3) + ev.minManip * 50;
-    if (!best || score > best.score) best = { score, L1, L2, L3, ev };
+  for (let L1 = 130; L1 <= 400; L1 += 15) for (let L2 = 160; L2 <= 440; L2 += 15) for (let L3 = 55; L3 <= 135; L3 += 10) {
+    const testP = { ...state.params, L1, L2, L3 };
+    const ev = evaluateCDC(testP, dAv, hRover, phiRad);
+    const fA = getArmFoldedAngles(testP, dAv), fP = mgd3DDL(fA.t1, fA.t4, fA.t3, testP);
+    const hFold = hRover + testP.h0 + Math.max(0, fP.A.x, fP.B.x, fP.M.x) + 18;
+    const xO = state.rover.dir === 1 ? (ROVER_GEO.frontX - dAv) : (ROVER_GEO.rearX + dAv);
+    const xFoldMax = Math.max(xO, xO + state.rover.dir * fP.A.y, xO + state.rover.dir * fP.B.y, xO + state.rover.dir * fP.M.y);
+    const foldBonus = (hFold <= 500 ? 400 : -1500) + (xFoldMax <= ROVER_GEO.frontX + 5 ? 300 : -400);
+    const score = ev.pct * 2000 + foldBonus - (L1 + L2 + L3) + ev.minManip * 50;
+    if (!best || score > best.score) best = { score, L1, L2, L3, ev, hFold, xFoldMax };
   }
   if (!best) return;
   state.params.L1 = best.L1; state.params.L2 = best.L2; state.params.L3 = best.L3;
@@ -2505,8 +2444,8 @@ function optimizeArmForCDC() {
   rebuildMechanicalAssembly(); updateUI();
   const out = document.getElementById("cdc-opt-out");
   out.style.display = "block";
-  out.innerHTML = `<b style="color:var(--ok);">Optimisé (${best.ev.pct.toFixed(0)}%)</b> · L₁=${best.L1}, L₂=${best.L2}, L₃=${best.L3} mm`;
-  saveStudyToHistory(`Opt. Longueurs (${best.L1}/${best.L2}/${best.L3})`, true);
+  out.innerHTML = `<b style="color:var(--ok);">Optimisé pour d<sub>av</sub>=${dAv} mm (${best.ev.pct.toFixed(0)}%)</b> · L₁=${best.L1}, L₂=${best.L2}, L₃=${best.L3} mm · Plié H=${best.hFold.toFixed(0)} mm`;
+  saveStudyToHistory(`Étape 2 · Longueurs (${best.L1}/${best.L2}/${best.L3})`, true);
 }
 
 // ============================================================================
@@ -2531,7 +2470,7 @@ function persistHistory() {
 
 function buildCurrentStudySnapshot(label) {
   const stab = computeStabilityAnalysis();
-  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv, state.mass.xBat);
+  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
   const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
   const intf = checkAssemblyInterferences();
   const allOk = stab.massOk && stab.heightOk && ev.pct >= 100 && wc.flatDeployed.stable && wc.rampUpFolded.stable && intf.length === 0;
@@ -2664,7 +2603,7 @@ function renderHistoryUI() {
           <thead><tr><th>Critère</th><th>Réf.</th><th>Actuel</th><th>Δ</th></tr></thead>
           <tbody>
             <tr><td>L₁ / L₂ / L₃</td><td>${ref.params.L1}/${ref.params.L2}/${ref.params.L3}</td><td>${cur.params.L1}/${cur.params.L2}/${cur.params.L3}</td><td>—</td></tr>
-            <tr><td>d<sub>av</sub> / x<sub>bat</sub></td><td>${ref.rover.dAv}/${ref.mass.xBat}</td><td>${cur.rover.dAv}/${cur.mass.xBat}</td><td>${fmtD(cur.rover.dAv, ref.rover.dAv)}</td></tr>
+            <tr><td>d<sub>av</sub></td><td>${ref.rover.dAv} mm</td><td>${cur.rover.dAv} mm</td><td>${fmtD(cur.rover.dAv, ref.rover.dAv)}</td></tr>
             <tr><td>Masse tot.</td><td>${ref.results.mTot} kg</td><td>${cur.results.mTot} kg</td><td>${fmtD(cur.results.mTot, ref.results.mTot, " kg")}</td></tr>
             <tr><td>CDC 5×5</td><td>${ref.results.cdcPct}%</td><td>${cur.results.cdcPct}%</td><td>${fmtD(cur.results.cdcPct, ref.results.cdcPct, "%")}</td></tr>
             <tr><td>Marge AV</td><td>+${ref.results.margAv}</td><td>+${cur.results.margAv}</td><td>${fmtD(cur.results.margAv, ref.results.margAv)}</td></tr>
@@ -2688,7 +2627,7 @@ function renderHistoryUI() {
       </div>
       <div class="hist-meta">${h.date} · Interf: ${h.results.intfCount}</div>
       <div class="hist-vals">
-        L=${h.params.L1}/${h.params.L2}/${h.params.L3} · d<sub>av</sub>=${h.rover.dAv} · x<sub>bat</sub>=${h.mass.xBat}<br>
+        L=${h.params.L1}/${h.params.L2}/${h.params.L3} · d<sub>av</sub>=${h.rover.dAv} mm · Plié ${h.results.foldedH} mm<br>
         M=${h.results.mTot} kg · CDC=${h.results.cdcPct}% · AV +${h.results.margAv} · AR15 +${h.results.margAr15}
       </div>
       <div class="hist-actions">
@@ -2928,7 +2867,7 @@ function simulateGraspObject() {
 }
 
 function syncMassInputsUI() {
-  for (const [k, v] of [["mrover",state.mass.mRover],["mbat",state.mass.mBat],["marm",state.mass.mArm],["mobj",state.mass.mObjG],["xbat",state.mass.xBat],["slope",state.mass.slopePct],["brake",state.mass.brakeAcc]]) {
+  for (const [k, v] of [["mrover",state.mass.mRover],["marm",state.mass.mArm],["mobj",state.mass.mObjG],["slope",state.mass.slopePct],["brake",state.mass.brakeAcc]]) {
     const sl = document.getElementById("sl-" + k), nm = document.getElementById("num-" + k);
     if (sl) sl.value = v; if (nm) nm.value = v;
   }
@@ -2936,7 +2875,7 @@ function syncMassInputsUI() {
 
 function onMassInput(field, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
-  state.mass[field] = field === "xBat" ? clamp(v, -208, 62) : v;
+  state.mass[field] = v;
   syncMassInputsUI(); updateTippingStudy();
 }
 
@@ -3071,13 +3010,13 @@ function resetSolidWorksPose() {
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 function openReportModal() {
-  const s = computeStabilityAnalysis(), wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv, state.mass.xBat);
+  const s = computeStabilityAnalysis(), wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
   const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
   const intf = checkAssemblyInterferences();
   document.getElementById("report-content").innerHTML = `
     <div class="kpi-grid">
       <div class="kpi"><div class="kpi-l">Bras (L₁/L₂/L₃)</div><div class="kpi-v">${state.params.L1} / ${state.params.L2} / ${state.params.L3} mm</div></div>
-      <div class="kpi"><div class="kpi-l">d_av / x_bat</div><div class="kpi-v">${state.rover.dAv} / ${state.mass.xBat} mm</div></div>
+      <div class="kpi"><div class="kpi-l">Position d_av / Plié</div><div class="kpi-v">${state.rover.dAv} mm · H=${s.foldedHeightMm.toFixed(0)}</div></div>
       <div class="kpi"><div class="kpi-l">Masse (≤ 12 kg)</div><div class="kpi-v ${s.massOk ? 'c-ok' : 'c-err'}">${s.mTot.toFixed(2)} kg</div></div>
       <div class="kpi"><div class="kpi-l">Zone CDC</div><div class="kpi-v ${ev.pct >= 100 ? 'c-ok' : 'c-err'}">${ev.pct.toFixed(0)} %</div></div>
       <div class="kpi"><div class="kpi-l">Marge AV / AR15</div><div class="kpi-v">+${wc.flatDeployed.margAv.toFixed(0)} / +${wc.rampUpFolded.margAr.toFixed(0)} mm</div></div>
@@ -3179,13 +3118,13 @@ function animate(now) {
   updateProjectedLabels();
 }
 
-// Initialisation
+// Initialisation : démarrage logique sur Étape 1 (Basculement & positionnement du bras)
 buildMissionArena();
 rebuildMechanicalAssembly();
 loadHistoryFromStorage();
 if (state.history.length === 0) saveStudyToHistory("Baseline CDC (Initial)", true);
 handleResize();
-setAppMode("prediction");
+setAppMode("tipping");
 updateUI();
 animate(performance.now());
 </script>

@@ -46,7 +46,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ===== EN-TÊTE MINIMALISTE & PROFESSIONNEL ===== */
+    /* ===== EN-TÊTE ===== */
     #topbar {
       height: 52px;
       background: #ffffff;
@@ -54,54 +54,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
-      gap: 12px;
+      padding: 0 14px;
+      gap: 10px;
       z-index: 40;
       flex-shrink: 0;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    /* Cadre optique exact pour photos/logo.png (1280x628, zone utile centrée 536x162) */
-    .logo-frame {
-      position: relative;
-      width: 132px;
-      height: 36px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo-frame { position: relative; width: 132px; height: 36px; overflow: hidden; flex-shrink: 0; }
     .logo-frame img {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      height: 136px;
-      width: auto;
-      max-width: none;
-      display: block;
-      user-select: none;
-      pointer-events: none;
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      height: 136px; width: auto; max-width: none; display: block; pointer-events: none;
     }
+    .brand-sep { width: 1px; height: 24px; background: var(--line); flex-shrink: 0; }
+    .brand-name { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 
-    .brand-sep {
-      width: 1px;
-      height: 24px;
-      background: var(--line);
-      flex-shrink: 0;
-    }
-    .brand-name {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
+    /* Navigation ordonnée 1 → 5 */
     .top-nav {
       display: flex;
       background: var(--subtle);
@@ -115,13 +83,16 @@
       background: transparent;
       color: var(--ink-2);
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11.8px;
       font-weight: 600;
-      padding: 5px 13px;
+      padding: 5px 10px;
       border-radius: 5px;
       cursor: pointer;
       transition: all 0.14s;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .nav-btn:hover { color: var(--ink); }
     .nav-btn.active {
@@ -129,18 +100,21 @@
       color: var(--accent);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
     }
-
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+    .nav-cnt {
+      font-family: var(--mono);
+      font-size: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0 5px;
+      border-radius: 999px;
     }
+
+    .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .cdc-pill {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: var(--ok-soft);
       color: var(--ok);
@@ -155,10 +129,9 @@
       font-family: var(--sans);
       font-size: 11.5px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 6px;
       cursor: pointer;
-      transition: all 0.14s;
     }
     .btn-top:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -169,25 +142,15 @@
       font-family: var(--sans);
       font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 6px;
       cursor: pointer;
-      letter-spacing: 0.03em;
     }
     .btn-stop:hover { background: #b91c1c; }
-    .btn-stop.engaged {
-      background: #7f1d1d;
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.32);
-    }
+    .btn-stop.engaged { background: #7f1d1d; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.32); }
 
     /* ===== CORPS PRINCIPAL ===== */
-    #workspace {
-      flex: 1;
-      display: flex;
-      min-height: 0;
-      overflow: hidden;
-    }
-
+    #workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
     #viewport-wrap {
       flex: 1;
       position: relative;
@@ -197,7 +160,6 @@
     #webgl-container { width: 100%; height: 100%; position: relative; }
     #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 
-    /* Étiquettes 3D épurées */
     .tag3d {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -218,19 +180,11 @@
     .tag-susp { background: #0891b2; color: #fff; border-color: #0e7490; font-weight: 600; }
     .tag-axis-x { border-left: 3px solid #2563eb; color: #1d4ed8; }
     .tag-axis-y { border-left: 3px solid #10b981; color: #047857; }
-    .tag-tick { background: transparent; border: none; color: #64748b; font-size: 9px; padding: 0; }
 
-    /* HUD Flottant sobre */
+    /* HUD Flottant */
     #viewport-hud {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 15;
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      pointer-events: none; display: flex; flex-direction: column; gap: 6px; z-index: 15;
     }
     .hud-bar {
       pointer-events: auto;
@@ -240,30 +194,15 @@
       border-radius: 8px;
       padding: 8px 12px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-      max-width: 720px;
+      max-width: 750px;
     }
 
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin-bottom: 6px;
-    }
+    .stepper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }
     .step-btn {
-      border: 1px solid var(--line);
-      background: var(--subtle);
-      border-radius: 5px;
-      padding: 5px 7px;
-      cursor: pointer;
-      text-align: left;
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-2);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.14s;
+      border: 1px solid var(--line); background: var(--subtle); border-radius: 5px;
+      padding: 5px 7px; cursor: pointer; text-align: left; font-family: var(--sans);
+      font-size: 11px; font-weight: 600; color: var(--ink-2);
+      display: flex; align-items: center; gap: 5px; transition: all 0.14s;
     }
     .step-btn:hover { border-color: #0891b2; color: var(--ink); background: #fff; }
     .step-btn.active { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
@@ -278,69 +217,41 @@
     .step-btn[data-step="4"] .step-n { background: #f97316; }
 
     .telem {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-      align-items: center;
+      display: flex; flex-wrap: wrap; gap: 11px;
+      font-family: var(--mono); font-size: 10.8px; color: var(--ink-2); align-items: center;
     }
     .telem b { color: var(--ink); font-weight: 600; }
     .c-ok { color: var(--ok) !important; }
     .c-warn { color: var(--warn) !important; }
     .c-err { color: var(--err) !important; }
 
-    /* Barre caméras & calques (bas gauche) */
     #viewport-toolbar {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(203, 213, 225, 0.95);
-      border-radius: 8px;
-      padding: 4px 7px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-      z-index: 15;
+      position: absolute; bottom: 12px; left: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+      border: 1px solid rgba(203, 213, 225, 0.95); border-radius: 8px;
+      padding: 4px 7px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); z-index: 15;
     }
     .tb-sep { width: 1px; height: 16px; background: var(--line); margin: 0 3px; }
     .tb-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 7px;
-      border-radius: 5px;
-      cursor: pointer;
+      border: 1px solid transparent; background: transparent; color: var(--ink-2);
+      font-family: var(--sans); font-size: 11px; font-weight: 600;
+      padding: 4px 7px; border-radius: 5px; cursor: pointer;
     }
     .tb-btn:hover { background: var(--subtle); color: var(--ink); }
     .tb-btn.active { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; }
 
     #kbd-hint {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
-      font-size: 10.5px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-family: var(--mono);
-      display: none;
-      z-index: 15;
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc;
+      font-size: 10.5px; padding: 6px 10px; border-radius: 6px;
+      font-family: var(--mono); display: none; z-index: 15;
     }
     kbd { background: rgba(255,255,255,0.2); border-radius: 3px; padding: 1px 4px; }
 
-    /* ===== INSPECTEUR LATÉRAL ÉPURÉ ===== */
+    /* ===== INSPECTEUR LATÉRAL ===== */
     #sidebar {
-      width: 356px;
+      width: 368px;
       background: var(--surface);
       border-left: 1px solid var(--line);
       overflow-y: auto;
@@ -350,150 +261,76 @@
       flex-shrink: 0;
     }
 
-    .sec {
-      padding: 13px 15px;
-      border-bottom: 1px solid var(--line-soft);
-    }
+    .sec { padding: 12px 15px; border-bottom: 1px solid var(--line-soft); }
     .sec:last-child { border-bottom: none; }
 
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-    .sec-title {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-3);
-    }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 8px; }
+    .sec-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 999px;
     }
     .badge-ok { color: var(--ok); background: var(--ok-soft); }
     .badge-warn { color: var(--warn); background: var(--warn-soft); }
     .badge-err { color: var(--err); background: var(--err-soft); }
 
     .seg {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 10px;
-      background: var(--subtle);
+      display: grid; grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+      margin-bottom: 9px; background: var(--subtle);
     }
     .seg.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
     .seg button {
-      padding: 5px 6px;
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-weight: 600;
-      font-size: 11.2px;
-      cursor: pointer;
+      padding: 5px 6px; border: none; background: transparent;
+      color: var(--ink-2); font-family: var(--sans); font-weight: 600; font-size: 11px; cursor: pointer;
     }
     .seg button + button { border-left: 1px solid var(--line); }
     .seg button.active { background: var(--accent); color: #ffffff; }
 
     .ctrl {
-      display: grid;
-      grid-template-columns: 112px 1fr 62px;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 11.5px;
+      display: grid; grid-template-columns: 114px 1fr 62px;
+      align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11.4px;
     }
     .ctrl:last-child { margin-bottom: 0; }
     .ctrl label { color: var(--ink-2); font-weight: 500; }
 
     input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 3.5px;
-      border-radius: 2px;
-      background: #dce4ef;
-      outline: none;
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3.5px;
+      border-radius: 2px; background: #dce4ef; outline: none; cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      background: var(--accent);
-      border: 2px solid #fff;
-      border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 12px; height: 12px;
+      background: var(--accent); border: 2px solid #fff; border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); cursor: pointer;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 12px; height: 12px; background: var(--accent);
-      border: 2px solid #fff; border-radius: 50%; cursor: pointer;
+      width: 12px; height: 12px; background: var(--accent); border: 2px solid #fff; border-radius: 50%; cursor: pointer;
     }
 
-    input[type="number"] {
-      width: 100%;
-      background: #fff;
-      border: 1px solid var(--line);
-      color: var(--ink);
-      border-radius: 5px;
-      padding: 3px 5px;
-      font-family: var(--mono);
-      font-size: 11.2px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
+    input[type="number"], input[type="text"] {
+      width: 100%; background: #fff; border: 1px solid var(--line); color: var(--ink);
+      border-radius: 5px; padding: 4px 6px; font-family: var(--mono);
+      font-size: 11.2px; font-weight: 500; font-variant-numeric: tabular-nums;
     }
-    input[type="number"]:focus { outline: none; border-color: var(--accent); }
+    input[type="number"] { text-align: right; }
+    input[type="text"] { font-family: var(--sans); }
+    input:focus { outline: none; border-color: var(--accent); }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .kpi {
-      background: var(--subtle);
-      border: 1px solid var(--line-soft);
-      border-radius: 6px;
-      padding: 6px 9px;
-    }
-    .kpi-l { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); font-weight: 600; }
-    .kpi-v { font-family: var(--mono); font-size: 12.5px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .kpi { background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 9px; }
+    .kpi-l { font-size: 9.4px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); font-weight: 600; }
+    .kpi-v { font-family: var(--mono); font-size: 12.2px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .mass-bar {
-      margin-top: 8px;
-      padding: 7px 9px;
-      background: var(--subtle);
-      border: 1px solid var(--line-soft);
-      border-radius: 6px;
-    }
+    .mass-bar { margin-top: 7px; padding: 7px 9px; background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 6px; }
     .mass-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 5px; }
     .mass-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
 
     .wheel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .w-cell {
-      background: var(--subtle);
-      border: 1px solid var(--line-soft);
-      border-radius: 5px;
-      padding: 5px 8px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
+      background: var(--subtle); border: 1px solid var(--line-soft); border-radius: 5px;
+      padding: 5px 8px; display: flex; justify-content: space-between; font-size: 11px;
     }
     .w-cell.lift { background: var(--err-soft); border-color: #fca5a5; color: var(--err); }
     .w-cell b { font-family: var(--mono); }
@@ -501,116 +338,92 @@
     .cdc-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
     .cdc-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 4px 8px; border-radius: 5px;
-      background: var(--subtle); border: 1px solid var(--line-soft);
+      padding: 4px 8px; border-radius: 5px; background: var(--subtle); border: 1px solid var(--line-soft);
     }
     .cdc-tag { font-family: var(--mono); font-size: 9.8px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
 
     .btn {
-      background: var(--accent);
-      color: #fff;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      padding: 7px 10px;
-      font-family: var(--sans);
-      font-size: 11.8px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      transition: opacity 0.14s;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent);
+      border-radius: 6px; padding: 7px 10px; font-family: var(--sans);
+      font-size: 11.6px; font-weight: 600; cursor: pointer; width: 100%; transition: opacity 0.14s;
     }
     .btn:hover { opacity: 0.92; }
     .btn-ok { background: var(--ok); border-color: var(--ok); }
     .btn-warn { background: var(--warn); border-color: var(--warn); }
     .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
     .btn-ghost:hover { background: var(--subtle); opacity: 1; }
+    .btn-sm { padding: 4px 8px; font-size: 10.8px; width: auto; }
 
     .btn-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
     .chip {
-      border: 1px solid var(--line);
-      background: var(--subtle);
-      color: var(--ink-2);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      cursor: pointer;
+      border: 1px solid var(--line); background: var(--subtle); color: var(--ink-2);
+      font-size: 10.4px; font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer;
     }
     .chip:hover { border-color: var(--accent); color: var(--accent); }
 
-    .warn-inline {
-      font-size: 11px;
-      padding: 6px 8px;
-      border-radius: 5px;
-      background: var(--warn-soft);
-      border: 1px solid #fde68a;
-      color: #92400e;
-      margin-bottom: 9px;
+    .alert-box {
+      font-size: 11px; padding: 7px 9px; border-radius: 6px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .alert-warn { background: var(--warn-soft); border: 1px solid #fde68a; color: #92400e; }
+    .alert-err  { background: var(--err-soft);  border: 1px solid #fecaca; color: #991b1b; }
+
+    .sync-strip {
+      font-family: var(--mono); font-size: 10.3px; color: var(--ink-2);
+      background: var(--subtle); border: 1px solid var(--line-soft);
+      border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.5;
+    }
+    .sync-strip b { color: var(--ink); }
 
     .chart {
-      width: 100%;
-      height: 162px;
-      background: var(--subtle);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      display: block;
-      margin-bottom: 7px;
+      width: 100%; height: 158px; background: var(--subtle);
+      border: 1px solid var(--line); border-radius: 6px; display: block; margin-bottom: 7px;
     }
     .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10px; color: var(--ink-2); margin-bottom: 8px; }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .sw { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
     .diag {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 5px;
-      background: var(--subtle);
-      border: 1px solid var(--line);
-      font-family: var(--mono);
-      font-size: 10.5px;
-      line-height: 1.5;
-      color: var(--ink-2);
+      margin-top: 7px; padding: 7px 9px; border-radius: 5px;
+      background: var(--subtle); border: 1px solid var(--line);
+      font-family: var(--mono); font-size: 10.4px; line-height: 1.5; color: var(--ink-2);
     }
 
-    /* Section dimensions pliable pour alléger l'interface */
-    details.dims-sec {
-      padding: 11px 15px;
-      background: var(--subtle);
-      border-top: 1px solid var(--line-soft);
+    /* Historique des études */
+    .hist-list { display: flex; flex-direction: column; gap: 7px; }
+    .hist-card {
+      background: var(--subtle); border: 1px solid var(--line); border-radius: 7px;
+      padding: 8px 10px; transition: border-color 0.14s;
     }
+    .hist-card.selected { border-color: var(--accent); background: #f8fbff; }
+    .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .hist-name { font-size: 11.8px; font-weight: 700; color: var(--ink); }
+    .hist-meta { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-bottom: 5px; }
+    .hist-vals { font-family: var(--mono); font-size: 10.4px; color: var(--ink-2); line-height: 1.5; margin-bottom: 7px; }
+    .hist-actions { display: flex; gap: 5px; }
+
+    .cmp-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10.4px; margin-top: 6px; }
+    .cmp-table th, .cmp-table td { padding: 4px 6px; border-bottom: 1px solid var(--line-soft); text-align: right; }
+    .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; font-family: var(--sans); color: var(--ink-2); }
+
+    details.dims-sec { padding: 10px 15px; background: var(--subtle); border-top: 1px solid var(--line-soft); }
     details.dims-sec summary {
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-3);
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3);
     }
     details.dims-sec summary::-webkit-details-marker { display: none; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 10px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 9px; }
     .field-item { display: flex; justify-content: space-between; align-items: center; font-size: 11.2px; color: var(--ink-2); }
     .field-item input { width: 62px; }
 
-    /* Modal Bilan CDC */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
     .modal-bg.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 10px; width: 100%; max-width: 500px;
-      padding: 18px; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
-    }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft);
-    }
+    .modal { background: #fff; border-radius: 10px; width: 100%; max-width: 520px; padding: 18px; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
     .modal-head h3 { font-size: 14px; font-weight: 700; }
 
     #offline-msg {
@@ -618,6 +431,9 @@
       color: #fff; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 60;
     }
 
+    @media (max-width: 1024px) {
+      .brand-name { display: none; }
+    }
     @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
       #topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
@@ -630,7 +446,7 @@
 </head>
 <body>
 
-  <!-- EN-TÊTE -->
+  <!-- EN-TÊTE ORDONNÉ 1 → 5 -->
   <header id="topbar">
     <div class="brand">
       <div class="logo-frame" title="UM6P · EMINES">
@@ -641,14 +457,16 @@
     </div>
 
     <nav class="top-nav">
-      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">Bras</button>
-      <button id="btn-app-pred" class="nav-btn active" data-mode="prediction" onclick="setAppMode('prediction')">Implantation</button>
-      <button id="btn-app-tip"  class="nav-btn" data-mode="tipping" onclick="setAppMode('tipping')">Basculement</button>
-      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">Mission</button>
+      <button id="btn-app-sim"  class="nav-btn" data-mode="simulation" onclick="setAppMode('simulation')">1. Bras</button>
+      <button id="btn-app-pred" class="nav-btn active" data-mode="prediction" onclick="setAppMode('prediction')">2. Implantation</button>
+      <button id="btn-app-tip"  class="nav-btn" data-mode="tipping" onclick="setAppMode('tipping')">3. Basculement</button>
+      <button id="btn-app-mis"  class="nav-btn" data-mode="mission" onclick="setAppMode('mission')">4. Mission</button>
+      <button id="btn-app-hist" class="nav-btn" data-mode="history" onclick="setAppMode('history')">5. Historique <span id="hist-count" class="nav-cnt">0</span></button>
     </nav>
 
     <div class="top-right">
       <span id="global-cdc-pill" class="cdc-pill">● CDC OK</span>
+      <button class="btn-top" onclick="saveStudyToHistory('Étude manuelle')" title="Enregistrer l'étude complète dans l'historique">💾 Sauver</button>
       <button class="btn-top" onclick="openReportModal()">Bilan</button>
       <button id="btn-estop" class="btn-stop" onclick="toggleEmergencyStop()">⛔ STOP</button>
     </div>
@@ -669,7 +487,7 @@
             <span>K<sub>stab</sub> <b id="hud-tip-k">&gt; 10</b></span>
             <span>AV <b id="hud-tip-mav">+150 mm</b></span>
             <span>AR <b id="hud-tip-mar">+247 mm</b></span>
-            <span>Pente <b id="hud-tip-slope">0 %</b></span>
+            <span>Interf. <b id="hud-tip-intf" class="c-ok">0</b></span>
           </div>
         </div>
 
@@ -686,10 +504,9 @@
             <span>Pente <b id="mis-slope">0.0 %</b></span>
             <span>Pivot α <b id="mis-pivot">0.0°</b></span>
             <span>Roues <b id="mis-wheels" class="c-ok">4/4</b></span>
-            <span>US <b id="mis-us">&gt;800 mm</b></span>
+            <span>Marge mur <b id="mis-clear" class="c-ok">&gt;100 mm</b></span>
             <span>K <b id="mis-kstab" class="c-ok">—</b></span>
             <span>Saisie <b id="mis-timer">0.0s/8s</b></span>
-            <span>Bat <b id="mis-bat" class="c-ok">98%</b></span>
           </div>
         </div>
       </div>
@@ -711,7 +528,7 @@
       </div>
 
       <div id="kbd-hint">
-        <kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop
+        <kbd>Z</kbd>/<kbd>S</kbd> Avancer · <kbd>Q</kbd>/<kbd>D</kbd> Latéral · <kbd>A</kbd>/<kbd>E</kbd> Pivot · <kbd>Espace</kbd> Stop (anti-collision actif)
       </div>
 
       <div id="offline-msg">
@@ -725,11 +542,19 @@
     <!-- INSPECTEUR LATÉRAL -->
     <aside id="sidebar">
 
+      <!-- ALERTE INTERFÉRENCE MATIÈRE GLOBALE (affichée uniquement si interférence détectée) -->
+      <div id="global-intf-wrap" style="display:none; padding:10px 15px 0;">
+        <div class="alert-box alert-err" style="margin-bottom:0;">
+          <span id="global-intf-msg">Interférence détectée</span>
+          <button class="btn btn-sm" style="background:var(--err); border-color:var(--err);" onclick="autoResolveInterferences()">Corriger</button>
+        </div>
+      </div>
+
       <!-- 1. BRAS 3 DDL -->
       <div id="view-simulation" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Cinématique 3 DDL</span>
+            <span class="sec-title">1 · Cinématique 3 DDL</span>
             <span id="status-badge" class="badge badge-ok">NOMINAL</span>
           </div>
 
@@ -759,24 +584,23 @@
 
         <section class="sec">
           <div class="sec-head"><span class="sec-title">Effecteur M</span></div>
-          <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi-grid">
             <div class="kpi"><div class="kpi-l">x<sub>M</sub></div><div id="out-xm" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">y<sub>M</sub></div><div id="out-ym" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">φ</div><div id="out-phi" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">Z<sub>sol</sub></div><div id="out-zsol" class="kpi-v">—</div></div>
           </div>
+          <button class="btn btn-ghost" onclick="setAppMode('prediction')">Étape suivante : Implantation →</button>
         </section>
       </div>
 
-      <!-- 2. IMPLANTATION & CDC -->
+      <!-- 2. IMPLANTATION & OPTIMISATION LONGUEURS -->
       <div id="view-prediction">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Position bras sur Rover</span>
+            <span class="sec-title">2 · Implantation sur Rover</span>
             <span id="pred-badge" class="badge badge-ok">CDC 100%</span>
           </div>
-
-          <div id="pivot-mount-warning" class="warn-inline" style="display:none;"></div>
 
           <div class="seg">
             <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
@@ -789,25 +613,28 @@
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Espace de travail</span></div>
+          <div class="sec-head"><span class="sec-title">Espace de travail &amp; Optimisation</span></div>
           <div class="kpi-grid">
             <div class="kpi"><div class="kpi-l">Zone CDC 5×5</div><div id="cdc-cov" class="kpi-v">—</div></div>
             <div class="kpi"><div class="kpi-l">Portée D / AV</div><div id="pred-drange" class="kpi-v">—</div></div>
           </div>
 
-          <canvas id="ws-canvas-2d" class="chart" width="326" height="162"></canvas>
+          <canvas id="ws-canvas-2d" class="chart" width="336" height="158"></canvas>
           <div class="legend">
             <span><i class="sw" style="background:#2563eb;"></i>Atteignable</span>
             <span><i class="sw" style="background:#f97316;"></i>Bloqué</span>
             <span><i class="sw" style="background:#10b981;"></i>Zone CDC</span>
           </div>
-          <button class="btn" onclick="optimizeArmForCDC()">Optimiser L₁, L₂, L₃</button>
+          <div class="btn-2">
+            <button class="btn" onclick="optimizeArmForCDC()">Optimiser L₁,L₂,L₃</button>
+            <button class="btn btn-ghost" onclick="setAppMode('tipping')">Basculement →</button>
+          </div>
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Saisie cylindre Ø30×80</span></div>
-          <div class="ctrl"><label>Distance D (mm)</label><input type="range" id="sl-objd" min="50" max="300" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"><input type="number" id="num-objd" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"></div>
-          <div class="ctrl"><label>Support Z (mm)</label><input type="range" id="sl-objz" min="0" max="140" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"><input type="number" id="num-objz" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"></div>
+          <div class="sec-head"><span class="sec-title">Saisie cylindre Ø30×80 (sync. Mission)</span></div>
+          <div class="ctrl"><label>Distance D (mm)</label><input type="range" id="sl-objd" min="80" max="240" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"><input type="number" id="num-objd" step="2" value="150" oninput="onObjectPlacementInput('objd', this.value)"></div>
+          <div class="ctrl"><label>Support Z (mm)</label><input type="range" id="sl-objz" min="0" max="120" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"><input type="number" id="num-objz" step="2" value="0" oninput="onObjectPlacementInput('objz', this.value)"></div>
           <div class="chips">
             <button class="chip" onclick="testCDCCorner(100, 0)">100 / 0</button>
             <button class="chip" onclick="testCDCCorner(200, 0)">200 / 0</button>
@@ -823,7 +650,7 @@
       <div id="view-tipping" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Masses (CDC ≤ 12 kg)</span>
+            <span class="sec-title">3 · Masses (CDC ≤ 12 kg)</span>
             <span id="tip-mass-badge" class="badge badge-ok">≤ 12 KG</span>
           </div>
 
@@ -854,9 +681,9 @@
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Position &amp; Pente</span></div>
+          <div class="sec-head"><span class="sec-title">Positionnement &amp; Pente</span></div>
           <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="35" max="360" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Batterie x<sub>bat</sub> (mm)</label><input type="range" id="sl-xbat" min="-240" max="90" step="5" value="-170" oninput="onMassInput('xBat', this.value)"><input type="number" id="num-xbat" step="5" value="-170" oninput="onMassInput('xBat', this.value)"></div>
+          <div class="ctrl"><label>Batterie x<sub>bat</sub> (mm)</label><input type="range" id="sl-xbat" min="-208" max="62" step="4" value="-170" oninput="onMassInput('xBat', this.value)"><input type="number" id="num-xbat" step="4" value="-170" oninput="onMassInput('xBat', this.value)"></div>
           <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Freinage (m/s²)</label><input type="range" id="sl-brake" min="-2.0" max="3.0" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"><input type="number" id="num-brake" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"></div>
 
@@ -865,13 +692,16 @@
             <button class="chip" onclick="applyTippingScenario('ramp_up')">Rampe +15%</button>
             <button class="chip" onclick="applyTippingScenario('ramp_down')">Descente −15%</button>
           </div>
-          <button class="btn btn-warn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub> (CDC + Stabilité)</button>
+          <div class="btn-2">
+            <button class="btn btn-warn" onclick="optimizeArmPositionForStabilityAndCDC()">Optimiser d<sub>av</sub></button>
+            <button class="btn btn-ok" onclick="launchMissionFromCurrentStudy()">Tester Mission →</button>
+          </div>
           <div id="tip-opt-out" class="diag" style="display:none;"></div>
         </section>
 
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Stabilité &amp; Charges roues</span>
+            <span class="sec-title">Stabilité &amp; 4 roues</span>
             <span id="tip-stab-badge" class="badge badge-ok">STABLE</span>
           </div>
           <div class="kpi-grid">
@@ -890,7 +720,7 @@
 
         <section class="sec">
           <div class="sec-head"><span class="sec-title">Marges selon d<sub>av</sub></span></div>
-          <canvas id="tip-canvas-2d" class="chart" width="326" height="162"></canvas>
+          <canvas id="tip-canvas-2d" class="chart" width="336" height="158"></canvas>
           <div class="legend" style="margin-bottom:0;">
             <span><i class="sw" style="background:#059669;"></i>Zone optimale</span>
             <span><i class="sw" style="background:#2563eb;"></i>Marge AV</span>
@@ -899,7 +729,7 @@
         </section>
 
         <section class="sec">
-          <div class="sec-head"><span class="sec-title">Critères CDC</span></div>
+          <div class="sec-head"><span class="sec-title">Conformité &amp; Interférences</span></div>
           <div id="cdc-checklist" class="cdc-list"></div>
         </section>
       </div>
@@ -908,9 +738,11 @@
       <div id="view-mission" style="display:none;">
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Mission 5 étapes</span>
+            <span class="sec-title">4 · Mission CDC (paramètres synchronisés)</span>
             <span id="mis-status-badge" class="badge badge-ok">PRÊT</span>
           </div>
+
+          <div id="mis-sync-strip" class="sync-strip"></div>
 
           <div class="btn-2" style="margin-bottom:8px;">
             <button id="btn-mis-play" class="btn btn-ok" onclick="toggleMissionPlayback()">▶ Lancer</button>
@@ -925,7 +757,7 @@
 
         <section class="sec">
           <div class="sec-head">
-            <span class="sec-title">Suspension avant (Pivot X)</span>
+            <span class="sec-title">Suspension avant (Liaison Pivot)</span>
             <span id="susp-badge" class="badge badge-ok">4/4 ROUES</span>
           </div>
 
@@ -948,6 +780,41 @@
             <div class="kpi"><div class="kpi-l">Débattement</div><div id="susp-travel" class="kpi-v">0.0 mm</div></div>
             <div class="kpi"><div class="kpi-l">Butée ±15°</div><div id="susp-limit" class="kpi-v c-ok">LIBRE</div></div>
           </div>
+        </section>
+      </div>
+
+      <!-- 5. HISTORIQUE DES ÉTUDES (PERSISTANT + COMPARATEUR + IMPORT/EXPORT) -->
+      <div id="view-history" style="display:none;">
+        <section class="sec">
+          <div class="sec-head">
+            <span class="sec-title">5 · Enregistrer l'étude courante</span>
+            <span id="hist-total-badge" class="badge badge-ok">0 SAVED</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="hist-label-input" placeholder="Nom / note (ex: Rev 2 · Masse réelle)" />
+            <button class="btn btn-ok btn-sm" style="white-space:nowrap;" onclick="saveStudyFromInput()">💾 Sauver</button>
+          </div>
+          <div class="btn-2">
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="exportHistoryJSON()">⬇ Exporter JSON</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="document.getElementById('hist-import-file').click()">⬆ Importer JSON</button>
+            <input type="file" id="hist-import-file" accept=".json" style="display:none;" onchange="importHistoryJSON(this)" />
+          </div>
+        </section>
+
+        <section class="sec" id="hist-compare-sec" style="display:none;">
+          <div class="sec-head">
+            <span class="sec-title">Comparaison vs état actuel</span>
+            <button class="btn-top" style="padding:2px 6px; font-size:10px;" onclick="clearComparison()">Fermer</button>
+          </div>
+          <div id="hist-compare-body"></div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head">
+            <span class="sec-title">Études enregistrées</span>
+            <button class="btn-top" style="padding:2px 7px; font-size:10px;" onclick="clearHistoryAll()">Vider</button>
+          </div>
+          <div id="hist-list" class="hist-list"></div>
         </section>
       </div>
 
@@ -991,7 +858,7 @@ if (typeof THREE === "undefined") {
 }
 
 // ============================================================================
-// 1. GÉOMÉTRIE SOLIDWORKS EXACTE & ÉTAT GLOBAL
+// 1. GÉOMÉTRIE SOLIDWORKS EXACTE & ÉTAT SYNCHRONISÉ
 // ============================================================================
 const ROVER_GEO = {
   frontX: 216.0,
@@ -1000,6 +867,9 @@ const ROVER_GEO = {
   frontPlateRearX: 131.0,
   axleFrontX: 173.0,
   axleRearX: -224.0,
+  wheelOuterFrontX: 249.5,
+  wheelOuterRearX: -299.0,
+  wheelOuterHalfZ: 222.0,
   wheelbase: 397.0,
   trackHalfZ: 193.8,
   wheelRadius: 76.0,
@@ -1007,6 +877,9 @@ const ROVER_GEO = {
   pivotAxisZ: -0.5,
   pivotMaxDeg: 15.0,
   hRover: 113.0,
+  batHalfLen: 57.5,
+  batHalfW: 65.0,
+  batTopY: 185.0,
 };
 
 const state = {
@@ -1020,7 +893,7 @@ const state = {
     carryingObj: false, depositedObj: false,
     pose: { x: -120, y: 0, z: 0, yaw: 0 },
     wheelAngles: { fl: 0, fr: 0, rl: 0, rr: 0 },
-    ultrasonicMm: 999,
+    minWallClearMm: 999,
   },
   ui: { followCam: true, showLabels: true, showRepere: true, showCoG: true },
   appMode: "prediction",
@@ -1033,6 +906,9 @@ const state = {
   fc1Roller: { x: -37, y: 27.5, r: 3.2 },
   fc2Roller: { x: -52, y: 27.5, r: 3.2 },
   lastStability: null,
+  lastInterferences: [],
+  history: [],
+  compareId: null,
 };
 
 const deg = r => r * 180 / Math.PI;
@@ -1042,7 +918,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = u => { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); };
 
 // ============================================================================
-// 2. CINÉMATIQUE 3 DDL (MGD / MGI) & CONTRAINTES PHYSIQUES
+// 2. CINÉMATIQUE 3 DDL (MGD / MGI) & POSE REPLIÉE SANS INTERFÉRENCE
 // ============================================================================
 function mgd3DDL(t1, t4, t3, p) {
   const O = { x: 0, y: 0 };
@@ -1099,6 +975,36 @@ function updatePhysicalStopAngles() {
   lo = rad(-25); hi = rad(75);
   for (let i = 0; i < 24; i++) { const m = 0.5 * (lo + hi); if (clearanceBielleIToFC2(m, p) <= 0) hi = m; else lo = m; }
   p.t4Max = deg(lo);
+}
+
+/**
+ * Calcule dynamiquement une pose repliée COMPACTE & SANS INTERFÉRENCE pour les
+ * dimensions actuelles (L1, L2, L3) : reste strictement dans le gabarit X ≤ 216 mm,
+ * au-dessus du châssis/batterie (Y ≥ 140 mm), sous 490 mm et dans les butées FC1/FC2.
+ */
+function getArmFoldedAngles(pOverride = null, dAvOverride = null) {
+  const p = pOverride || state.params;
+  const dAv = dAvOverride !== null ? dAvOverride : state.rover.dAv;
+  const xO = state.rover.dir === 1 ? (ROVER_GEO.frontX - dAv) : (ROVER_GEO.rearX + dAv);
+  const yO = state.rover.hRover + p.h0;
+  const t1Lo = Math.ceil(p.t1Min + 2.5);
+
+  let best = null;
+  for (let d1 = t1Lo; d1 <= Math.min(18, t1Lo + 28); d1 += 3) {
+    for (let d4 = -68; d4 <= Math.floor(p.t4Max - 3); d4 += 4) {
+      const t1 = rad(d1), t4 = rad(d4), t3 = rad(115);
+      const pts = mgd3DDL(t1, t4, t3, p);
+      const ys = [yO, yO + pts.A.x, yO + pts.B.x, yO + pts.M.x];
+      const xs = [xO, xO + state.rover.dir * pts.A.y, xO + state.rover.dir * pts.B.y, xO + state.rover.dir * pts.M.y];
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const maxX = Math.max(...xs), minX = Math.min(...xs);
+      if (minY < 138 || maxY > 480) continue;
+      const overshoot = Math.max(0, maxX - ROVER_GEO.frontX) + Math.max(0, ROVER_GEO.rearX - minX);
+      const score = overshoot * 20 + maxX + 0.25 * maxY;
+      if (!best || score < best.score) best = { score, t1, t4, t3, maxX, maxY };
+    }
+  }
+  return best ? { t1: best.t1, t4: best.t4, t3: best.t3 } : { t1: rad(-18), t4: rad(-46), t3: rad(115) };
 }
 
 function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
@@ -1169,15 +1075,116 @@ function evaluateCDC(p, dAv, hRover, phiRad) {
 }
 
 // ============================================================================
-// 3. MOTEUR STATIQUE & QUASI-STATIQUE D'ÉTUDE DE BASCULEMENT
+// 3. DÉTECTION & CORRECTION DES INTERFÉRENCES DE MATIÈRE (CHÂSSIS / BATTERIE / PIVOT / BRAS)
 // ============================================================================
-function getArmFoldedAngles() { return { t1: rad(18), t4: rad(-38), t3: rad(-70) }; }
+function checkAssemblyInterferences(dAvOv = null, xBatOv = null) {
+  const rv = state.rover, p = state.params;
+  const dAv = dAvOv !== null ? dAvOv : rv.dAv;
+  const xBat = xBatOv !== null ? xBatOv : state.mass.xBat;
+  const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
+  const xO = edgeX - rv.dir * dAv;
 
+  // Emprise exacte de la plaque de base bois (195 × 190 mm, centrée en -22 selon sens bras)
+  const baseMinX = rv.dir === 1 ? (xO - 119.5) : (xO - 75.5);
+  const baseMaxX = rv.dir === 1 ? (xO + 75.5)  : (xO + 119.5);
+  const baseMinZ = rv.zLat - 95, baseMaxZ = rv.zLat + 95;
+
+  // Emprise exacte du pack batterie (115 × 130 mm)
+  const batMinX = xBat - ROVER_GEO.batHalfLen, batMaxX = xBat + ROVER_GEO.batHalfLen;
+  const batMinZ = -ROVER_GEO.batHalfW, batMaxZ = +ROVER_GEO.batHalfW;
+
+  const issues = [];
+
+  // 1. Interférence Batterie ↔ Base du bras
+  const overlapX = Math.min(baseMaxX, batMaxX) - Math.max(baseMinX, batMinX);
+  const overlapZ = Math.min(baseMaxZ, batMaxZ) - Math.max(baseMinZ, batMinZ);
+  if (overlapX > -2 && overlapZ > 0) {
+    issues.push({ code: "BAT_BASE", msg: `Interférence Batterie ↔ Base bras (${Math.max(1, overlapX).toFixed(0)} mm)` });
+  }
+
+  // 2. Base du bras ↔ Articulation pivot avant (X > 121 mm)
+  if (baseMaxX > ROVER_GEO.rearPlateFrontX + 2.0) {
+    issues.push({ code: "BASE_PIVOT", msg: `Base bras chevauche le pivot avant (d_av ≥ 171 mm requis)` });
+  }
+
+  // 3. Base du bras ↔ Bord arrière châssis (X < -267 mm)
+  if (baseMinX < ROVER_GEO.rearX - 2.0) {
+    issues.push({ code: "BASE_REAR", msg: `Base bras dépasse le bord arrière du châssis` });
+  }
+
+  // 4. Batterie ↔ Bords châssis arrière rigide [-267, 121]
+  if (batMinX < ROVER_GEO.rearX - 1 || batMaxX > ROVER_GEO.rearPlateFrontX + 1) {
+    issues.push({ code: "BAT_CHASSIS", msg: `Batterie hors plateau arrière rigide` });
+  }
+
+  // 5. Bras (segments O-A-B-M) ↔ Pack batterie
+  const pts = mgd3DDL(state.t1, state.t4, state.t3, p);
+  const yO = rv.hRover + p.h0;
+  const segPts = [
+    { x: xO, y: yO },
+    { x: xO + rv.dir * pts.A.y, y: yO + pts.A.x },
+    { x: xO + rv.dir * pts.B.y, y: yO + pts.B.x },
+    { x: xO + rv.dir * pts.M.y, y: yO + pts.M.x },
+  ];
+  if (Math.abs(rv.zLat) < ROVER_GEO.batHalfW + 25) {
+    let armHitBat = false;
+    for (let s = 0; s < segPts.length - 1; s++) {
+      for (let k = 0; k <= 8; k++) {
+        const px = lerp(segPts[s].x, segPts[s + 1].x, k / 8);
+        const py = lerp(segPts[s].y, segPts[s + 1].y, k / 8);
+        if (px > batMinX - 8 && px < batMaxX + 8 && py < ROVER_GEO.batTopY + 6) armHitBat = true;
+      }
+    }
+    if (armHitBat) issues.push({ code: "ARM_BAT", msg: `Interférence bras ↔ pack batterie` });
+  }
+
+  return issues;
+}
+
+/**
+ * Calcule une position sûre de la batterie x_bat sans aucune interférence avec la base du bras.
+ */
+function getSafeBatteryX(dAv, currentXBat) {
+  const rv = state.rover;
+  const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
+  const xO = edgeX - rv.dir * dAv;
+  const baseMinX = rv.dir === 1 ? (xO - 119.5) : (xO - 75.5);
+  const baseMaxX = rv.dir === 1 ? (xO + 75.5)  : (xO + 119.5);
+  const maxRearX = baseMinX - ROVER_GEO.batHalfLen - 10; // derrière la base (marge 10 mm)
+  const minFrontX = baseMaxX + ROVER_GEO.batHalfLen + 10; // devant la base (si bras très reculé)
+
+  if (currentXBat <= maxRearX && currentXBat >= -208) return currentXBat;
+  if (maxRearX >= -208) return Math.round(clamp(maxRearX, -208, 62));
+  if (minFrontX <= 62) return Math.round(clamp(minFrontX, -208, 62));
+  return -205;
+}
+
+function autoResolveInterferences() {
+  // 1. Placer d_av dans la zone châssis AR rigide si nécessaire
+  if (state.rover.dir === 1 && state.rover.dAv < 172) state.rover.dAv = 175;
+  if (state.rover.dir === 1 && state.rover.dAv > 235) state.rover.dAv = 185;
+  // 2. Recaler x_bat sans collision avec la base
+  state.mass.xBat = getSafeBatteryX(state.rover.dAv, state.mass.xBat);
+  // 3. Mettre les inputs UI à jour
+  for (const id of ["sl-dav", "num-dav", "sl-tip-dav", "num-tip-dav"]) {
+    const e = document.getElementById(id); if (e) e.value = state.rover.dAv;
+  }
+  syncMassInputsUI();
+  rebuildRoverAndCDC();
+  recomputePredictionWorkspace();
+  updateTippingStudy();
+  updateUI();
+}
+
+// ============================================================================
+// 4. MOTEUR STATIQUE & QUASI-STATIQUE D'ÉTUDE DE BASCULEMENT
+// ============================================================================
 function computeStabilityAnalysis(ov = {}) {
   const p = state.params, rv = state.rover, m = state.mass;
   const dAv = ov.dAv !== undefined ? ov.dAv : rv.dAv;
   const dir = ov.dir !== undefined ? ov.dir : rv.dir;
   const zLat = ov.zLat !== undefined ? ov.zLat : rv.zLat;
+  const xBat = ov.xBat !== undefined ? ov.xBat : m.xBat;
   const t1 = ov.t1 !== undefined ? ov.t1 : state.t1;
   const t4 = ov.t4 !== undefined ? ov.t4 : state.t4;
   const t3 = ov.t3 !== undefined ? ov.t3 : state.t3;
@@ -1186,8 +1193,7 @@ function computeStabilityAnalysis(ov = {}) {
   const includeObj = ov.includeObj !== undefined ? ov.includeObj : true;
 
   const edgeX = dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
-  const xO = edgeX - dir * dAv;
-  const yO = rv.hRover + p.h0;
+  const xO = edgeX - dir * dAv, yO = rv.hRover + p.h0;
   const pts = mgd3DDL(t1, t4, t3, p);
   const toR = (xL, yL) => ({ x: xO + dir * yL, y: yO + xL, z: zLat });
 
@@ -1199,7 +1205,7 @@ function computeStabilityAnalysis(ov = {}) {
 
   const comps = [
     { m: m.mRover,       x: m.xGr,   y: m.yGr,   z: 0 },
-    { m: m.mBat,         x: m.xBat,  y: m.yBat,  z: 0 },
+    { m: m.mBat,         x: xBat,    y: m.yBat,  z: 0 },
     { m: m.mArm * 0.48,  x: pBase.x, y: pBase.y, z: pBase.z },
     { m: m.mArm * 0.22,  x: pL1.x,   y: pL1.y,   z: pL1.z },
     { m: m.mArm * 0.18,  x: pL2.x,   y: pL2.y,   z: pL2.z },
@@ -1210,13 +1216,6 @@ function computeStabilityAnalysis(ov = {}) {
   let mTot = 0, sx = 0, sy = 0, sz = 0;
   for (const c of comps) { mTot += c.m; sx += c.m * c.x; sy += c.m * c.y; sz += c.m * c.z; }
   const cog = { x: sx / mTot, y: sy / mTot, z: sz / mTot };
-
-  const armC = comps.slice(2, 6), mA = Math.max(1e-6, m.mArm);
-  const cogArm = {
-    x: armC.reduce((a, c) => a + c.m * c.x, 0) / mA,
-    y: armC.reduce((a, c) => a + c.m * c.y, 0) / mA,
-    z: armC.reduce((a, c) => a + c.m * c.z, 0) / mA,
-  };
 
   const g = 9.81, beta = Math.atan(slopePct / 100.0);
   const cosB = Math.cos(beta), sinB = Math.sin(beta), tanB = Math.tan(beta);
@@ -1255,30 +1254,33 @@ function computeStabilityAnalysis(ov = {}) {
 
   const baseFrontX = dir === 1 ? (xO + 75.5) : (xO + 119.5);
   const clearsPivotJoint = baseFrontX <= ROVER_GEO.rearPlateFrontX + 2.0;
-  const fA = getArmFoldedAngles(), fP = mgd3DDL(fA.t1, fA.t4, fA.t3, p);
-  const foldedHeightMm = rv.hRover + p.h0 + Math.max(0, fP.A.x, fP.B.x, fP.M.x) + 20;
+  const fA = getArmFoldedAngles(p, dAv), fP = mgd3DDL(fA.t1, fA.t4, fA.t3, p);
+  const foldedHeightMm = rv.hRover + p.h0 + Math.max(0, fP.A.x, fP.B.x, fP.M.x) + 18;
+  const foldedMaxX = Math.max(xO, xO + dir * fP.A.y, xO + dir * fP.B.y, xO + dir * fP.M.y);
 
   return {
-    mTot, cog, cogArm, zmpX, zmpZ, margAv, margAr, margLatTri, kAv, kAr, kMin,
+    mTot, cog, zmpX, zmpZ, margAv, margAr, margLatTri, kAv, kAr, kMin,
     nFL, nFR, nRL, nRR, stable: tipMode === "STABLE", tipMode,
-    clearsPivotJoint, baseFrontX, foldedHeightMm, massOk: mTot <= 12.0 + 1e-6, heightOk: foldedHeightMm <= 500.0,
+    clearsPivotJoint, baseFrontX, foldedHeightMm, foldedMaxX,
+    massOk: mTot <= 12.0 + 1e-6, heightOk: foldedHeightMm <= 500.0,
   };
 }
 
-function evaluateWorstCaseStabilityAtDav(dAv) {
+function evaluateWorstCaseStabilityAtDav(dAv, xBatOv = null) {
   const p = state.params, phiRad = state.target.phi || rad(90);
+  const xBat = xBatOv !== null ? xBatOv : getSafeBatteryX(dAv, state.mass.xBat);
   const res = mgi3DDL(40 - (state.rover.hRover + p.h0), dAv + 200, phiRad, p, "coude_haut");
   const flatDeployed = computeStabilityAnalysis({
-    dAv, t1: res.ok ? res.t1 : rad(35), t4: res.ok ? res.t4 : rad(-15), t3: res.ok ? res.t3 : rad(-15),
+    dAv, xBat, t1: res.ok ? res.t1 : rad(35), t4: res.ok ? res.t4 : rad(-15), t3: res.ok ? res.t3 : rad(-15),
     slopePct: 0, brakeAcc: 0, includeObj: true,
   });
-  const f = getArmFoldedAngles();
-  const rampUpFolded = computeStabilityAnalysis({ dAv, t1: f.t1, t4: f.t4, t3: f.t3, slopePct: 15, brakeAcc: 0, includeObj: false });
-  return { flatDeployed, rampUpFolded };
+  const f = getArmFoldedAngles(p, dAv);
+  const rampUpFolded = computeStabilityAnalysis({ dAv, xBat, t1: f.t1, t4: f.t4, t3: f.t3, slopePct: 15, brakeAcc: 0, includeObj: false });
+  return { flatDeployed, rampUpFolded, xBat };
 }
 
 // ============================================================================
-// 4. SCÈNE THREE.JS, ASSEMBLAGE SOLIDWORKS ARTICULÉ & BRAS 3 DDL
+// 5. SCÈNE THREE.JS, ASSEMBLAGE SOLIDWORKS ARTICULÉ & BRAS 3 DDL
 // ============================================================================
 function createWoodTexture(baseRGB, grainRGB, seed = 1) {
   const c = document.createElement("canvas"); c.width = 512; c.height = 256;
@@ -1330,6 +1332,7 @@ const MAT_ROVER = {
   fastener: new THREE.MeshStandardMaterial({ color: 0xc2beb8, roughness: 0.26, metalness: 0.82 }),
   shaft: new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.22, metalness: 0.75, emissive: 0x083344, emissiveIntensity: 0.25 }),
   battery: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.22 }),
+  batteryWarn: new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, roughness: 0.42 }),
   platform: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6, metalness: 0.2 }),
   cylinder: new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.28, metalness: 0.35 }),
   cylinderCap: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35, metalness: 0.2 }),
@@ -1342,7 +1345,7 @@ const MAT_ROVER = {
 const container = document.getElementById("webgl-container");
 const labelsLayer = document.getElementById("labels-layer");
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(36, 1, 2, 16000);
+const camera = new THREE.PerspectiveCamera(36, 1, 2, 18000);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
@@ -1357,12 +1360,12 @@ controls.dampingFactor = 0.08;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.92));
 const keyLight = new THREE.DirectionalLight(0xfffaf0, 0.92);
-keyLight.position.set(1600, 2600, 1800);
+keyLight.position.set(2200, 2800, 2000);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.left = -2200; keyLight.shadow.camera.right = 4600;
-keyLight.shadow.camera.top = 2400;  keyLight.shadow.camera.bottom = -2000;
-keyLight.shadow.camera.far = 7000;  keyLight.shadow.bias = -0.0004;
+keyLight.shadow.camera.left = -2200; keyLight.shadow.camera.right = 5600;
+keyLight.shadow.camera.top = 2600;  keyLight.shadow.camera.bottom = -2000;
+keyLight.shadow.camera.far = 8500;  keyLight.shadow.bias = -0.0004;
 scene.add(keyLight);
 const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.48);
 fillLight.position.set(-900, 900, -1200);
@@ -1410,7 +1413,8 @@ roverTippingGroup.add(roverBodyGroup, armMountGroup, tippingOverlayGroup);
 roverWorldGroup.add(roverTippingGroup, cdcGroup);
 scene.add(roverWorldGroup, benchBumpGroup);
 
-let articulatedRover = null, batteryPackMesh = null, usConeMesh = null, camConeMesh = null, statusLedMesh = null, pivotAxisVisual = null, benchBumpMesh = null;
+let articulatedRover = null, batteryPackMesh = null, batteryBodyMesh = null;
+let usConeMesh = null, camConeMesh = null, statusLedMesh = null, pivotAxisVisual = null, benchBumpMesh = null;
 
 function decodeB64ToUint8(b64) {
   const bin = atob(b64), bytes = new Uint8Array(bin.length);
@@ -1510,7 +1514,8 @@ function getOrBuildArticulatedRover() {
   shaftGroup.add(pivotAxisVisual);
 
   batteryPackMesh = new THREE.Group();
-  addMeshWithEdges(batteryPackMesh, new THREE.BoxGeometry(115, 48, 130), MAT_ROVER.battery).position.set(0, 24, 0);
+  batteryBodyMesh = addMeshWithEdges(batteryPackMesh, new THREE.BoxGeometry(115, 48, 130), MAT_ROVER.battery);
+  batteryBodyMesh.position.set(0, 24, 0);
   addMeshWithEdges(batteryPackMesh, new THREE.BoxGeometry(62, 16, 74), MAT.stator).position.set(0, 56, 0);
   addMeshWithEdges(batteryPackMesh, new THREE.CylinderGeometry(11, 11, 10, 16), MAT.gripperTip).position.set(-28, 66, 38);
   statusLedMesh = new THREE.Mesh(new THREE.SphereGeometry(5.5, 12, 12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
@@ -1545,7 +1550,7 @@ function createWoodenLinkMesh(rearExt, frontLen, width, thickness, woodMat, hole
   shape.absarc(frontLen, 0, r, -Math.PI / 2, Math.PI / 2, false);
   shape.closePath();
   for (const hx of holesX) { const h = new THREE.Path(); h.absarc(hx, 0, 3.2, 0, Math.PI * 2, true); shape.holes.push(h); }
-  const geom = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.5, bevelSegments: 2, curveSegments: 20 });
+  const geom = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.4, bevelSegments: 2, curveSegments: 20 });
   geom.translate(0, 0, -thickness / 2);
   const mesh = new THREE.Mesh(geom, [woodMat, MAT.laserEdge]);
   mesh.castShadow = true; mesh.receiveShadow = true;
@@ -1559,7 +1564,7 @@ function createBras1WithTabMesh(L1, width, thickness, woodMat) {
   shape.lineTo(15, r); shape.lineTo(15, 48); shape.lineTo(-r, 48); shape.lineTo(-r, 0);
   shape.absarc(0, 0, r, Math.PI, 1.5 * Math.PI, false); shape.closePath();
   for (const hx of [0, L1]) { const h = new THREE.Path(); h.absarc(hx, 0, 3.2, 0, Math.PI * 2, true); shape.holes.push(h); }
-  const geom = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.5, bevelSegments: 2, curveSegments: 20 });
+  const geom = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.4, bevelSegments: 2, curveSegments: 20 });
   geom.translate(0, 0, -thickness / 2);
   const mesh = new THREE.Mesh(geom, [woodMat, MAT.laserEdge]);
   mesh.castShadow = true; mesh.receiveShadow = true;
@@ -1576,7 +1581,7 @@ function createTargetCylinderMesh() {
 
 function createWristAndEffectorGroup(L3) {
   const grp = new THREE.Group();
-  const servo = addMeshWithEdges(grp, new THREE.CylinderGeometry(11, 11, 18, 18), MAT.wristBody);
+  const servo = addMeshWithEdges(grp, new THREE.CylinderGeometry(11, 11, 16, 18), MAT.wristBody);
   servo.rotation.x = Math.PI / 2;
   if (L3 > 2) {
     const bodyLen = Math.max(8, L3 * 0.52), jawLen = L3 - bodyLen;
@@ -1585,21 +1590,22 @@ function createWristAndEffectorGroup(L3) {
     const j1 = addMeshWithEdges(grp, new THREE.BoxGeometry(jawLen, 12, 4.5), MAT.gripper); j1.position.set(bodyLen + jawLen / 2, 0, 18);
     const j2 = addMeshWithEdges(grp, new THREE.BoxGeometry(jawLen, 12, 4.5), MAT.gripper); j2.position.set(bodyLen + jawLen / 2, 0, -18);
     grp.userData.jawLeft = j1; grp.userData.jawRight = j2;
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 16), MAT.gripperTip); tip.position.set(L3, 0, 0); grp.add(tip);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(4.0, 16, 16), MAT.gripperTip); tip.position.set(L3, 0, 0); grp.add(tip);
     const carried = createTargetCylinderMesh(); carried.position.set(L3, 0, 0); carried.visible = false; grp.add(carried);
     grp.userData.carriedCylinder = carried;
   }
   return grp;
 }
 
-function createHexBolt(lenZ, radius = 3.8) {
+// Boulons dimensionnés au jeu exact (14 mm) pour ne jamais interférer avec les bielles voisines !
+function createHexBolt(lenZ = 14, radius = 3.4) {
   const grp = new THREE.Group();
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, lenZ, 12), MAT.steel);
   shaft.rotation.x = Math.PI / 2; grp.add(shaft);
-  const headGeo = new THREE.CylinderGeometry(radius * 1.45, radius * 1.45, 3.5, 6);
+  const headGeo = new THREE.CylinderGeometry(radius * 1.35, radius * 1.35, 2.2, 6);
   for (const s of [1, -1]) {
     const h = new THREE.Mesh(headGeo, MAT.steel);
-    h.rotation.x = Math.PI / 2; h.position.z = s * (lenZ / 2 + 1.5);
+    h.rotation.x = Math.PI / 2; h.position.z = s * (lenZ / 2 + 1.0);
     h.add(new THREE.LineSegments(new THREE.EdgesGeometry(headGeo, 20), MAT.metalEdge)); grp.add(h);
   }
   return grp;
@@ -1642,7 +1648,7 @@ function rebuildMechanicalAssembly() {
     MAT.laserEdge, MAT.laserEdge, MAT.woodBase, MAT.woodBase, MAT.laserEdge, MAT.laserEdge
   ], MAT.edgeLine).position.set(-22, 3.5, 0);
   baseGroup.add(buildNema17Assembly(-58, -1, p.h0), buildNema17Assembly(58, 1, p.h0));
-  const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 68, 16), MAT.steel);
+  const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 64, 16), MAT.steel);
   mainShaft.rotation.x = Math.PI / 2; mainShaft.position.set(0, p.h0, 0); baseGroup.add(mainShaft);
 
   updatePhysicalStopAngles();
@@ -1650,14 +1656,14 @@ function rebuildMechanicalAssembly() {
   swFC2 = buildLimitSwitch(state.fc2Roller.x - 19, 10);
   baseGroup.add(swFC1, swFC2);
 
-  linkBras1 = createBras1WithTabMesh(p.L1, 25, 6.5, MAT.woodBras1);
-  linkBras2 = createWoodenLinkMesh(p.a, p.L2, 26, 6.5, MAT.woodBras2, [-p.a, 0, p.L2]);
-  linkBielle = createWoodenLinkMesh(0, p.L1, 23, 6.5, MAT.woodBielle, [0, p.L1]);
-  linkManiv = createWoodenLinkMesh(0, p.a, 24, 6.5, MAT.woodManiv, [0, p.a]);
+  linkBras1 = createBras1WithTabMesh(p.L1, 25, 6.0, MAT.woodBras1);
+  linkBras2 = createWoodenLinkMesh(p.a, p.L2, 26, 6.0, MAT.woodBras2, [-p.a, 0, p.L2]);
+  linkBielle = createWoodenLinkMesh(0, p.L1, 23, 6.0, MAT.woodBielle, [0, p.L1]);
+  linkManiv = createWoodenLinkMesh(0, p.a, 24, 6.0, MAT.woodManiv, [0, p.a]);
   wristEffector = createWristAndEffectorGroup(p.L3);
 
   linkBras1.position.z = -8; linkBras2.position.z = 0; linkBielle.position.z = 8; linkManiv.position.z = 16; wristEffector.position.z = 0;
-  boltA = createHexBolt(20); boltJ = createHexBolt(20); boltI = createHexBolt(20);
+  boltA = createHexBolt(13.5); boltJ = createHexBolt(13.5); boltI = createHexBolt(13.5);
   armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
 
   const sumEl = document.getElementById("dims-summary");
@@ -1665,6 +1671,7 @@ function rebuildMechanicalAssembly() {
 
   rebuildCoordinateSystem();
   rebuildRoverAndCDC();
+  syncMissionArenaTarget();
   recomputePredictionWorkspace();
   updateTippingStudy();
 }
@@ -1690,12 +1697,13 @@ function rebuildRoverAndCDC() {
   if (rv.objZPlat > 1) addMeshWithEdges(cdcGroup, new THREE.BoxGeometry(64, rv.objZPlat, 64), MAT_ROVER.platform).position.set(objX, rv.objZPlat / 2, rv.zLat);
   const cyl = createTargetCylinderMesh(); cyl.position.set(objX, rv.objZPlat + 40, rv.zLat); cdcGroup.add(cyl);
   syncRoverMountPosition();
+  syncMissionArenaTarget();
 }
 
 function syncRoverMountPosition() {
   const rv = state.rover, isMounted = state.appMode !== "simulation";
   roverBodyGroup.visible = isMounted;
-  cdcGroup.visible = (state.appMode === "prediction" || state.appMode === "tipping");
+  cdcGroup.visible = (state.appMode === "prediction" || state.appMode === "tipping" || state.appMode === "history");
   tippingOverlayGroup.visible = isMounted && state.ui.showCoG;
   benchBumpGroup.visible = (state.appMode === "mission" && state.suspension.benchMode !== "off" && state.suspension.bumpH > 0);
   if (pivotAxisVisual) pivotAxisVisual.visible = (state.appMode === "mission" || state.appMode === "tipping");
@@ -1710,10 +1718,9 @@ function syncRoverMountPosition() {
 }
 
 // ============================================================================
-// 5. REPÈRE 3D, CO-G, POLYGONE DE SUSTENTATION & ARÈNE MISSION 5 ÉTAPES
+// 6. OVERLAYS 3D & ARÈNE MISSION 5 ÉTAPES (ZÉRO INTERFÉRENCE GARANTIE)
 // ============================================================================
 let repereGroup, cotesGroup, targetRing, projLineX, projLineY, radialLine, arcTheta1, arcTheta4;
-const tickWorldPoints = [];
 
 function createDashedLine(color) {
   return new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -1722,14 +1729,13 @@ function createDashedLine(color) {
 
 function rebuildCoordinateSystem() {
   while (overlayGroup.children.length) overlayGroup.remove(overlayGroup.children[0]);
-  tickWorldPoints.length = 0;
   const h0 = state.params.h0, zP = -28;
   repereGroup = new THREE.Group(); cotesGroup = new THREE.Group();
   overlayGroup.add(repereGroup, cotesGroup);
 
   const gv = [];
-  for (let gx = -100; gx <= 550; gx += 50) { gv.push(gx, h0 - 100, zP, gx, h0 + 500, zP); if (gx !== 0 && gx % 100 === 0) tickWorldPoints.push({ pos: new THREE.Vector3(gx, h0 - 14, zP), text: `${gx}` }); }
-  for (let gy = -100; gy <= 500; gy += 50) { gv.push(-100, h0 + gy, zP, 550, h0 + gy, zP); if (gy !== 0 && gy % 100 === 0) tickWorldPoints.push({ pos: new THREE.Vector3(-18, h0 + gy, zP), text: `${gy}` }); }
+  for (let gx = -100; gx <= 550; gx += 50) gv.push(gx, h0 - 100, zP, gx, h0 + 500, zP);
+  for (let gy = -100; gy <= 500; gy += 50) gv.push(-100, h0 + gy, zP, 550, h0 + gy, zP);
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gv, 3));
   repereGroup.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.14 })));
 
@@ -1761,7 +1767,6 @@ function rebuildTippingOverlay3D(stab) {
   const xAv = ROVER_GEO.axleFrontX, xAr = ROVER_GEO.axleRearX, hw = ROVER_GEO.trackHalfZ;
   const col = stab.stable ? 0x10b981 : 0xef4444;
 
-  // Empreinte 4 roues + Triangle effectif de liaison pivot avant
   tippingOverlayGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(xAr, 2.2, -hw), new THREE.Vector3(xAv, 2.2, -hw),
     new THREE.Vector3(xAv, 2.2, +hw), new THREE.Vector3(xAr, 2.2, +hw), new THREE.Vector3(xAr, 2.2, -hw),
@@ -1796,29 +1801,81 @@ function rebuildTippingOverlay3D(stab) {
   }
 }
 
-// Arène 3D Mission 5 étapes
+// Arène 3D redimensionnée avec dégagements vérifiés (> 61 mm partout, 0 collision !)
 const missionArenaGroup = new THREE.Group();
 missionArenaGroup.visible = false;
 scene.add(missionArenaGroup);
-let missionTargetCylinder = null, missionDepositCylinder = null;
+let missionTargetGroup = null, missionTargetCylinder = null, missionDepositCylinder = null, missionBinGroup = null;
 
 const ARENA = {
   rampStartX: 360, rampEndX: 1660, rampSlope: 0.15, plateauY: 195.0,
-  bumpX0: 840, bumpX1: 1180, bumpH: 26,
-  narrowX0: 2040, narrowX1: 2640, narrowZ: 340,
-  objX: 3340, objZ: 0, depositX: 3920, depositZ: 0,
+  rampHalfW: 460,
+  bumpX0: 840, bumpX1: 1180, bumpH: 24,
+  strafeEntryX: 1985,  // Roues AR à 1686 > 1660 (100% sur plateau!), roues AV à 2235 < 2360 (+125 mm de marge!)
+  narrowX0: 2360, narrowX1: 2960, narrowZ: 340, gapHalf: 305, // Couloir 610 mm vs Rover 444 mm (+83 mm/côté!)
+  strafeExitX: 3320,   // Roues AR à 3021 > 2960 (+61 mm de marge avant retour Z=0!)
+  objX: 3980,
+  depositX: 4620,
 };
 
-function getArenaGroundHeight(x, z) {
-  if (x <= ARENA.rampStartX) return 0;
-  if (x < ARENA.rampEndX) {
-    let y = (x - ARENA.rampStartX) * ARENA.rampSlope;
-    if (x > ARENA.bumpX0 && x < ARENA.bumpX1 && z < 40) {
-      y += ARENA.bumpH * Math.sin(Math.PI * (x - ARENA.bumpX0) / (ARENA.bumpX1 - ARENA.bumpX0)) * clamp((40 - z) / 220, 0, 1);
-    }
-    return y;
+// Murs AABB pour détection & blocage anti-collision en temps réel
+const ARENA_WALLS = [
+  { x0: ARENA.narrowX0, x1: ARENA.narrowX1, z0: ARENA.narrowZ - ARENA.gapHalf - 460, z1: ARENA.narrowZ - ARENA.gapHalf },
+  { x0: ARENA.narrowX0, x1: ARENA.narrowX1, z0: ARENA.narrowZ + ARENA.gapHalf,       z1: ARENA.narrowZ + ARENA.gapHalf + 240 },
+];
+
+function checkRoverArenaCollision(x, z) {
+  const rx0 = x + ROVER_GEO.wheelOuterRearX, rx1 = x + ROVER_GEO.wheelOuterFrontX;
+  const rz0 = z - ROVER_GEO.wheelOuterHalfZ, rz1 = z + ROVER_GEO.wheelOuterHalfZ;
+  let minClear = 999;
+  for (const w of ARENA_WALLS) {
+    const dx = Math.max(w.x0 - rx1, rx0 - w.x1, 0);
+    const dz = Math.max(w.z0 - rz1, rz0 - w.z1, 0);
+    if (dx === 0 && dz === 0) return { hit: true, clearMm: 0 };
+    const d = (dx > 0 && dz > 0) ? Math.hypot(dx, dz) : Math.max(dx, dz);
+    if (d < minClear) minClear = d;
   }
-  return ARENA.plateauY;
+  // Bord latéral de la rampe
+  if (rx0 < ARENA.rampEndX - 5 && rx1 > ARENA.rampStartX + 5) {
+    const edgeClear = Math.min(rz0 - (-ARENA.rampHalfW), ARENA.rampHalfW - rz1);
+    if (edgeClear < 5) return { hit: true, clearMm: 0 };
+    minClear = Math.min(minClear, edgeClear);
+  }
+  return { hit: false, clearMm: minClear };
+}
+
+/**
+ * Hauteur terrain Y(x, z) continue C¹ (transitions douces en pied et sommet de rampe 15 %)
+ * pour éviter toute pénétration de roue dans les arêtes de la rampe !
+ */
+function getArenaGroundHeight(x, z) {
+  const x0 = ARENA.rampStartX, x1 = ARENA.rampEndX, s = ARENA.rampSlope, L = x1 - x0;
+  const f = 140; // zone de raccordement doux C¹
+  let y = 0;
+  if (x <= x0) {
+    y = 0;
+  } else if (x >= x1) {
+    y = ARENA.plateauY;
+  } else {
+    // Raccordement parabolique doux sur f mm au départ et à l'arrivée, pente exacte 15% au milieu
+    const scale = ARENA.plateauY / (L - f);
+    if (x < x0 + f) {
+      const u = x - x0;
+      y = 0.5 * scale * (u * u) / f;
+    } else if (x > x1 - f) {
+      const u = x1 - x;
+      y = ARENA.plateauY - 0.5 * scale * (u * u) / f;
+    } else {
+      y = 0.5 * scale * f + scale * (x - x0 - f);
+    }
+    // Bosse asymétrique lisse côté gauche (Z < 40) pour tester la liaison pivot avant
+    if (x > ARENA.bumpX0 && x < ARENA.bumpX1 && z < 40) {
+      const ux = (x - ARENA.bumpX0) / (ARENA.bumpX1 - ARENA.bumpX0);
+      const uz = clamp((40 - z) / 220, 0, 1);
+      y += ARENA.bumpH * Math.sin(Math.PI * ux) * Math.sin(Math.PI * ux) * uz;
+    }
+  }
+  return y;
 }
 
 function makePadTex(title, bg, fg, border) {
@@ -1832,8 +1889,8 @@ function makePadTex(title, bg, fg, border) {
 
 function buildMissionArena() {
   while (missionArenaGroup.children.length) missionArenaGroup.remove(missionArenaGroup.children[0]);
-  const basePlane = new THREE.Mesh(new THREE.PlaneGeometry(7600, 4200), new THREE.MeshStandardMaterial({ color: 0xe6edf5, roughness: 0.92 }));
-  basePlane.rotation.x = -Math.PI / 2; basePlane.position.set(1800, -1, 100); basePlane.receiveShadow = true;
+  const basePlane = new THREE.Mesh(new THREE.PlaneGeometry(9200, 4600), new THREE.MeshStandardMaterial({ color: 0xe6edf5, roughness: 0.92 }));
+  basePlane.rotation.x = -Math.PI / 2; basePlane.position.set(2400, -1, 100); basePlane.receiveShadow = true;
   missionArenaGroup.add(basePlane);
 
   const addPad = (w, d, x, y, z, title, bg, fg, br) => {
@@ -1842,70 +1899,106 @@ function buildMissionArena() {
   };
   addPad(640, 580, -120, 0.8, 0, "1 · DÉPART", "#ecfdf5", "#065f46", "#10b981");
 
-  // Rampe 15% + bosse suspension
-  const nx = 44, nz = 24, rampW = 920, verts = [], indices = [];
+  // Rampe 15% avec coloration vertex sur la bosse (zéro bloc flottant qui interfère!)
+  const nx = 56, nz = 28, rampW = ARENA.rampHalfW * 2, verts = [], colors = [], indices = [];
+  const cBase = new THREE.Color(0xcbd5e1), cBump = new THREE.Color(0xf59e0b);
   for (let ix = 0; ix <= nx; ix++) {
     const x = lerp(ARENA.rampStartX, ARENA.rampEndX, ix / nx);
     for (let iz = 0; iz <= nz; iz++) {
       const z = lerp(-rampW / 2, rampW / 2, iz / nz);
-      verts.push(x, getArenaGroundHeight(x, z), z);
+      const y = getArenaGroundHeight(x, z);
+      verts.push(x, y, z);
+      const yFlat = getArenaGroundHeight(x, 200);
+      const bumpFrac = clamp((y - yFlat) / ARENA.bumpH, 0, 1);
+      const col = cBase.clone().lerp(cBump, bumpFrac * 0.85);
+      colors.push(col.r, col.g, col.b);
     }
   }
   for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {
     const a = ix*(nz+1)+iz, b = (ix+1)*(nz+1)+iz, c = (ix+1)*(nz+1)+iz+1, d = ix*(nz+1)+iz+1;
     indices.push(a, d, b, b, d, c);
   }
-  const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3)); rg.setIndex(indices); rg.computeVertexNormals();
-  const rampM = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.72, side: THREE.DoubleSide }));
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  rg.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  rg.setIndex(indices); rg.computeVertexNormals();
+  const rampM = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide }));
   rampM.receiveShadow = true; missionArenaGroup.add(rampM);
 
-  const sh = new THREE.Shape(); sh.moveTo(ARENA.rampStartX, 0); sh.lineTo(ARENA.rampEndX, 0); sh.lineTo(ARENA.rampEndX, ARENA.plateauY); sh.closePath();
-  const sg = new THREE.ExtrudeGeometry(sh, { depth: rampW, bevelEnabled: false }); sg.translate(0, 0, -rampW / 2);
-  const rb = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.82 })); rb.position.y = -1.5; missionArenaGroup.add(rb);
+  // Flancs solides sous la rampe
+  const sh = new THREE.Shape();
+  sh.moveTo(ARENA.rampStartX, -1);
+  for (let i = 0; i <= 24; i++) {
+    const x = lerp(ARENA.rampStartX, ARENA.rampEndX, i / 24);
+    sh.lineTo(x, getArenaGroundHeight(x, 200) - 1.5);
+  }
+  sh.lineTo(ARENA.rampEndX, -1); sh.closePath();
+  const sg = new THREE.ExtrudeGeometry(sh, { depth: rampW - 4, bevelEnabled: false }); sg.translate(0, 0, -(rampW - 4) / 2);
+  missionArenaGroup.add(new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.84 })));
 
-  const bm = new THREE.Mesh(new THREE.BoxGeometry(ARENA.bumpX1 - ARENA.bumpX0, 6, 250), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.42 }));
-  const mbx = 0.5 * (ARENA.bumpX0 + ARENA.bumpX1);
-  bm.position.set(mbx, (mbx - ARENA.rampStartX) * ARENA.rampSlope + 14, -190); bm.rotation.z = Math.atan(ARENA.rampSlope);
-  missionArenaGroup.add(bm);
+  // Grand plateau supérieur (X = 1660..5400)
+  const platLen = 3740;
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(platLen, ARENA.plateauY, 1850), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.82 }));
+  plat.position.set(ARENA.rampEndX + platLen / 2, ARENA.plateauY / 2, 180); plat.receiveShadow = true;
+  missionArenaGroup.add(plat);
 
-  const plat = new THREE.Mesh(new THREE.BoxGeometry(2850, ARENA.plateauY, 1650), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.82 }));
-  plat.position.set(ARENA.rampEndX + 1425, ARENA.plateauY / 2, 160); plat.receiveShadow = true; missionArenaGroup.add(plat);
-
-  // Passage étroit
+  // Passage étroit (murs exacts alignés avec ARENA_WALLS)
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f2537, roughness: 0.48, metalness: 0.25 });
   const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
-  const gap = 275, wH = 185, wLen = ARENA.narrowX1 - ARENA.narrowX0, midN = (ARENA.narrowX0 + ARENA.narrowX1) / 2;
-  addMeshWithEdges(missionArenaGroup, new THREE.BoxGeometry(wLen, wH, 420), wallMat).position.set(midN, ARENA.plateauY + wH / 2, ARENA.narrowZ - gap - 210);
-  addMeshWithEdges(missionArenaGroup, new THREE.BoxGeometry(wLen, wH, 220), wallMat).position.set(midN, ARENA.plateauY + wH / 2, ARENA.narrowZ + gap + 110);
-  for (let sx = ARENA.narrowX0 + 50; sx <= ARENA.narrowX1 - 50; sx += 110) {
-    for (const wz of [ARENA.narrowZ - gap - 4, ARENA.narrowZ + gap + 4]) {
-      const st = new THREE.Mesh(new THREE.BoxGeometry(65, 16, 10), stripeMat); st.position.set(sx, ARENA.plateauY + 35, wz); missionArenaGroup.add(st);
+  const wH = 185, midN = (ARENA.narrowX0 + ARENA.narrowX1) / 2;
+  for (const w of ARENA_WALLS) {
+    const m = addMeshWithEdges(missionArenaGroup, new THREE.BoxGeometry(w.x1 - w.x0, wH, w.z1 - w.z0), wallMat);
+    m.position.set((w.x0 + w.x1) / 2, ARENA.plateauY + wH / 2, (w.z0 + w.z1) / 2);
+  }
+  for (let sx = ARENA.narrowX0 + 55; sx <= ARENA.narrowX1 - 55; sx += 110) {
+    for (const wz of [ARENA.narrowZ - ARENA.gapHalf - 3, ARENA.narrowZ + ARENA.gapHalf + 3]) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(65, 16, 8), stripeMat);
+      st.position.set(sx, ARENA.plateauY + 35, wz); missionArenaGroup.add(st);
     }
   }
-  addPad(520, 320, midN, ARENA.plateauY + 1.0, ARENA.narrowZ, "3 · PASSAGE", "#ecfeff", "#155e75", "#06b6d4");
-  addPad(620, 520, ARENA.objX - 180, ARENA.plateauY + 1.0, ARENA.objZ, "4 · SAISIE", "#fff7ed", "#9a3412", "#f97316");
-  addPad(520, 520, ARENA.depositX, ARENA.plateauY + 1.0, ARENA.depositZ, "5 · DÉPÔT", "#ecfdf5", "#065f46", "#10b981");
+  addPad(540, 360, midN, ARENA.plateauY + 1.0, ARENA.narrowZ, "3 · PASSAGE", "#ecfeff", "#155e75", "#06b6d4");
+  addPad(640, 540, ARENA.objX - 180, ARENA.plateauY + 1.0, 0, "4 · SAISIE", "#fff7ed", "#9a3412", "#f97316");
+  addPad(540, 540, ARENA.depositX, ARENA.plateauY + 1.0, 0, "5 · DÉPÔT", "#ecfdf5", "#065f46", "#10b981");
 
-  missionTargetCylinder = createTargetCylinderMesh();
-  missionTargetCylinder.position.set(ARENA.objX, ARENA.plateauY + 40, ARENA.objZ);
-  missionArenaGroup.add(missionTargetCylinder);
+  // Groupe cible dynamique (synchronisé avec objZPlat & zLat!)
+  missionTargetGroup = new THREE.Group();
+  missionArenaGroup.add(missionTargetGroup);
 
+  // Bac de dépôt dynamique (synchronisé avec zLat!)
+  missionBinGroup = new THREE.Group();
   const bin = new THREE.Mesh(new THREE.CylinderGeometry(72, 54, 115, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
-  bin.position.set(ARENA.depositX + 90, ARENA.plateauY + 58, ARENA.depositZ); missionArenaGroup.add(bin);
+  bin.position.set(0, 58, 0); missionBinGroup.add(bin);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(72, 4, 10, 28), new THREE.MeshStandardMaterial({ color: 0x059669 }));
-  rim.rotation.x = Math.PI / 2; rim.position.set(ARENA.depositX + 90, ARENA.plateauY + 115, ARENA.depositZ); missionArenaGroup.add(rim);
-
+  rim.rotation.x = Math.PI / 2; rim.position.set(0, 115, 0); missionBinGroup.add(rim);
   missionDepositCylinder = createTargetCylinderMesh();
-  missionDepositCylinder.position.set(ARENA.depositX + 90, ARENA.plateauY + 42, ARENA.depositZ);
-  missionDepositCylinder.visible = false; missionArenaGroup.add(missionDepositCylinder);
+  missionDepositCylinder.position.set(0, 42, 0); missionDepositCylinder.visible = false;
+  missionBinGroup.add(missionDepositCylinder);
+  missionArenaGroup.add(missionBinGroup);
+
+  syncMissionArenaTarget();
 
   while (benchBumpGroup.children.length) benchBumpGroup.remove(benchBumpGroup.children[0]);
   benchBumpMesh = addMeshWithEdges(benchBumpGroup, new THREE.BoxGeometry(170, 40, 120), MAT_ROVER.bumpBlock);
   benchBumpMesh.visible = false;
 }
 
+function syncMissionArenaTarget() {
+  if (!missionTargetGroup || !missionBinGroup) return;
+  while (missionTargetGroup.children.length) missionTargetGroup.remove(missionTargetGroup.children[0]);
+  const zPlat = state.rover.objZPlat;
+  const zLat = state.rover.zLat;
+  if (zPlat > 1) {
+    addMeshWithEdges(missionTargetGroup, new THREE.BoxGeometry(64, zPlat, 64), MAT_ROVER.platform)
+      .position.set(ARENA.objX, ARENA.plateauY + zPlat / 2, zLat);
+  }
+  missionTargetCylinder = createTargetCylinderMesh();
+  missionTargetCylinder.position.set(ARENA.objX, ARENA.plateauY + zPlat + 40, zLat);
+  missionTargetGroup.add(missionTargetCylinder);
+  missionBinGroup.position.set(ARENA.depositX + 90, ARENA.plateauY, zLat);
+}
+
 // ============================================================================
-// 6. SUSPENSION PIVOT AVANT & SÉQUENCEUR MISSION 5 ÉTAPES
+// 7. SUSPENSION PIVOT AVANT & SÉQUENCEUR MISSION 5 ÉTAPES (SYNCHRONISÉ & SANS COLLISION)
 // ============================================================================
 function applyRoverSuspensionAndPose(x, z, yaw, customBump = null) {
   const art = getOrBuildArticulatedRover();
@@ -1973,48 +2066,124 @@ function applyRoverSuspensionAndPose(x, z, yaw, customBump = null) {
   return { pitch, rearRoll, alphaPivot, yCenter };
 }
 
-const MISSION_T0 = [0.00, 0.14, 0.38, 0.62, 0.84];
+const MISSION_T0 = [0.00, 0.13, 0.36, 0.62, 0.83];
+
+function solveSafeMGI(zSol, distFront, fallback) {
+  const p = state.params;
+  const xm = zSol - (state.rover.hRover + p.h0);
+  const ym = state.rover.dAv + distFront;
+  const res = mgi3DDL(xm, ym, rad(90), p, "coude_haut");
+  if (res.ok) return { t1: res.t1, t4: res.t4, t3: res.t3 };
+  return fallback;
+}
 
 function computeMissionStateAtT(t) {
   const fA = getArmFoldedAngles();
+  const objD = clamp(state.rover.objD, 100, 210);
+  const objZ = state.rover.objZPlat;
   let x = -120, z = 0, yaw = 0, speedMs = state.mission.roverSpeedMs;
   let t1 = fA.t1, t4 = fA.t4, t3 = fA.t3, jawGap = 22;
-  let carrying = false, deposited = false, showUS = true, showCam = false, usDist = 900, collectTimer = 0, step = 1;
+  let carrying = false, deposited = false, showUS = true, showCam = false, collectTimer = 0, step = 1;
 
-  if (t < 0.14) {
-    step = 1; x = lerp(-120, 320, smoothstep(t / 0.14)); usDist = 850;
-  } else if (t < 0.38) {
-    step = 2; x = lerp(320, 1740, smoothstep((t - 0.14) / 0.24));
-    usDist = Math.max(120, Math.round(ARENA.narrowX0 - (x + ROVER_GEO.frontX)));
+  // Waypoints MGI synchronisés sur les dimensions réelles (L1, L2, L3, d_av, objD, objZPlat)
+  const pGrasp = solveSafeMGI(objZ + 40, objD, { t1: rad(25), t4: rad(-38), t3: rad(-38) });
+  const pPre   = solveSafeMGI(objZ + 115, Math.max(85, objD - 45), { t1: rad(5), t4: rad(-22), t3: rad(-22) });
+  const pCarry = solveSafeMGI(210, Math.max(80, objD - 45), { t1: rad(-6), t4: rad(-10), t3: rad(-10) });
+  const pOverBin = solveSafeMGI(195, 155, { t1: rad(-2), t4: rad(-8), t3: rad(-8) });
+  const pInBin   = solveSafeMGI(112, 155, { t1: rad(14), t4: rad(-24), t3: rad(-24) });
+
+  const stopGraspX = ARENA.objX - objD - ROVER_GEO.frontX;
+  const stopDepX   = (ARENA.depositX + 90) - 155 - ROVER_GEO.frontX; // Roues AV à +50 mm devant le bac !
+
+  if (t < 0.13) {
+    step = 1;
+    x = lerp(-120, 320, smoothstep(t / 0.13));
+  } else if (t < 0.36) {
+    step = 2;
+    // Monte toute la rampe 15% + sort complètement sur le plateau (strafeEntryX = 1985)
+    x = lerp(320, ARENA.strafeEntryX, smoothstep((t - 0.13) / 0.23));
   } else if (t < 0.62) {
-    step = 3; const u = (t - 0.38) / 0.24;
-    if (u < 0.30) { const s = smoothstep(u / 0.30); x = 1740; z = lerp(0, ARENA.narrowZ, s); usDist = Math.round(lerp(145, 780, s)); }
-    else if (u < 0.72) { x = lerp(1740, 2860, smoothstep((u - 0.30) / 0.42)); z = ARENA.narrowZ; usDist = 640; }
-    else { x = 2860; z = lerp(ARENA.narrowZ, 0, smoothstep((u - 0.72) / 0.28)); usDist = 420; }
-  } else if (t < 0.84) {
-    step = 4; const u = (t - 0.62) / 0.22;
-    const stopX = ARENA.objX - 150 - ROVER_GEO.frontX;
-    const mgiG = mgi3DDL(40 - (state.rover.hRover + state.params.h0), state.rover.dAv + 150, rad(90), state.params, "coude_haut");
-    const g1 = mgiG.ok ? mgiG.t1 : rad(28), g4 = mgiG.ok ? mgiG.t4 : rad(-35), g3 = mgiG.ok ? mgiG.t3 : rad(-35);
-    if (u < 0.22) { x = lerp(2860, stopX, smoothstep(u / 0.22)); usDist = Math.round(ARENA.objX - (x + ROVER_GEO.frontX)); showCam = true; }
-    else {
-      x = stopX; speedMs = 0; usDist = 150; showCam = u < 0.55;
-      const gp = (u - 0.22) / 0.78; collectTimer = Math.min(6.2, gp * 6.2);
-      if (gp < 0.45) { const s = smoothstep(gp / 0.45); t1 = lerp(fA.t1, g1, s); t4 = lerp(fA.t4, g4, s); t3 = lerp(fA.t3, g3, s); }
-      else if (gp < 0.65) { const s = smoothstep((gp - 0.45) / 0.20); t1 = g1; t4 = g4; t3 = g3; jawGap = lerp(22, 15.2, s); carrying = s > 0.7; }
-      else { const s = smoothstep((gp - 0.65) / 0.35); t1 = lerp(g1, rad(4), s); t4 = lerp(g4, rad(-12), s); t3 = lerp(g3, rad(-12), s); jawGap = 15.2; carrying = true; }
+    step = 3;
+    const u = (t - 0.36) / 0.26;
+    if (u < 0.26) {
+      // Translation latérale Mecanum pure sur plateau plat (100% hors rampe & +125 mm avant le mur!)
+      x = ARENA.strafeEntryX;
+      z = lerp(0, ARENA.narrowZ, smoothstep(u / 0.26));
+    } else if (u < 0.74) {
+      // Traversée rectiligne centrée (+83 mm de jeu de chaque côté!)
+      x = lerp(ARENA.strafeEntryX, ARENA.strafeExitX, smoothstep((u - 0.26) / 0.48));
+      z = ARENA.narrowZ;
+    } else {
+      // Retour latéral Mecanum après sortie complète des roues arrière (+61 mm après le mur!)
+      x = ARENA.strafeExitX;
+      z = lerp(ARENA.narrowZ, 0, smoothstep((u - 0.74) / 0.26));
+    }
+  } else if (t < 0.83) {
+    step = 4;
+    const u = (t - 0.62) / 0.21;
+    if (u < 0.20) {
+      x = lerp(ARENA.strafeExitX, stopGraspX, smoothstep(u / 0.20));
+      showCam = true;
+    } else {
+      x = stopGraspX; speedMs = 0;
+      const gp = (u - 0.20) / 0.80;
+      collectTimer = Math.min(6.4, gp * 6.4);
+      showCam = gp < 0.45;
+      if (gp < 0.30) {
+        // 1. Pré-approche au-dessus du cylindre (aucun choc avec l'objet!)
+        const s = smoothstep(gp / 0.30);
+        t1 = lerp(fA.t1, pPre.t1, s); t4 = lerp(fA.t4, pPre.t4, s); t3 = lerp(fA.t3, pPre.t3, s);
+      } else if (gp < 0.55) {
+        // 2. Descente / approche finale pince ouverte
+        const s = smoothstep((gp - 0.30) / 0.25);
+        t1 = lerp(pPre.t1, pGrasp.t1, s); t4 = lerp(pPre.t4, pGrasp.t4, s); t3 = lerp(pPre.t3, pGrasp.t3, s);
+      } else if (gp < 0.72) {
+        // 3. Fermeture des mors sur le cylindre Ø30 mm
+        const s = smoothstep((gp - 0.55) / 0.17);
+        t1 = pGrasp.t1; t4 = pGrasp.t4; t3 = pGrasp.t3;
+        jawGap = lerp(22, 15.2, s); carrying = s > 0.65;
+      } else {
+        // 4. Élévation verticale propre vers la pose de transport
+        const s = smoothstep((gp - 0.72) / 0.28);
+        t1 = lerp(pGrasp.t1, pCarry.t1, s); t4 = lerp(pGrasp.t4, pCarry.t4, s); t3 = lerp(pGrasp.t3, pCarry.t3, s);
+        jawGap = 15.2; carrying = true;
+      }
     }
   } else {
-    step = 5; const u = (t - 0.84) / 0.16; collectTimer = 6.2;
-    const stopX = ARENA.objX - 150 - ROVER_GEO.frontX;
-    const depStopX = (ARENA.depositX + 90) - 160 - ROVER_GEO.frontX;
-    const mgiD = mgi3DDL(135 - (state.rover.hRover + state.params.h0), state.rover.dAv + 160, rad(90), state.params, "coude_haut");
-    const d1 = mgiD.ok ? mgiD.t1 : rad(18), d4 = mgiD.ok ? mgiD.t4 : rad(-15), d3 = mgiD.ok ? mgiD.t3 : rad(-15);
-    if (u < 0.48) { const s = smoothstep(u / 0.48); x = lerp(stopX, depStopX, s); t1 = rad(4); t4 = rad(-12); t3 = rad(-12); jawGap = 15.2; carrying = true; usDist = Math.round(lerp(620, 160, s)); }
-    else if (u < 0.78) { const s = smoothstep((u - 0.48) / 0.30); x = depStopX; speedMs = 0; usDist = 160; t1 = lerp(rad(4), d1, s); t4 = lerp(rad(-12), d4, s); t3 = lerp(rad(-12), d3, s); jawGap = 15.2; carrying = true; }
-    else { const s = smoothstep((u - 0.78) / 0.22); x = depStopX; speedMs = 0; usDist = 160; t1 = lerp(d1, fA.t1, s); t4 = lerp(d4, fA.t4, s); t3 = lerp(d3, fA.t3, s); jawGap = lerp(15.2, 22, Math.min(1, s * 2.5)); deposited = true; }
+    step = 5;
+    const u = (t - 0.83) / 0.17;
+    collectTimer = 6.4;
+    if (u < 0.36) {
+      // Transport vers le bac de dépôt (cylindre porté bien au-dessus du rebord 115 mm)
+      x = lerp(stopGraspX, stopDepX, smoothstep(u / 0.36));
+      t1 = pCarry.t1; t4 = pCarry.t4; t3 = pCarry.t3; jawGap = 15.2; carrying = true;
+    } else if (u < 0.56) {
+      // Avancée du cylindre AU-DESSUS du bac (+35 mm au-dessus du rebord!)
+      x = stopDepX; speedMs = 0;
+      const s = smoothstep((u - 0.36) / 0.20);
+      t1 = lerp(pCarry.t1, pOverBin.t1, s); t4 = lerp(pCarry.t4, pOverBin.t4, s); t3 = lerp(pCarry.t3, pOverBin.t3, s);
+      jawGap = 15.2; carrying = true;
+    } else if (u < 0.74) {
+      // Descente verticale À L'INTÉRIEUR du bac
+      x = stopDepX; speedMs = 0;
+      const s = smoothstep((u - 0.56) / 0.18);
+      t1 = lerp(pOverBin.t1, pInBin.t1, s); t4 = lerp(pOverBin.t4, pInBin.t4, s); t3 = lerp(pOverBin.t3, pInBin.t3, s);
+      jawGap = 15.2; carrying = true;
+    } else if (u < 0.86) {
+      // Ouverture pince + relèvement vertical au-dessus du rebord
+      x = stopDepX; speedMs = 0;
+      const s = smoothstep((u - 0.74) / 0.12);
+      t1 = lerp(pInBin.t1, pOverBin.t1, s); t4 = lerp(pInBin.t4, pOverBin.t4, s); t3 = lerp(pInBin.t3, pOverBin.t3, s);
+      jawGap = lerp(15.2, 22, Math.min(1, s * 2)); deposited = true;
+    } else {
+      // Repli propre dans le gabarit
+      x = stopDepX; speedMs = 0;
+      const s = smoothstep((u - 0.86) / 0.14);
+      t1 = lerp(pOverBin.t1, fA.t1, s); t4 = lerp(pOverBin.t4, fA.t4, s); t3 = lerp(pOverBin.t3, fA.t3, s);
+      jawGap = 22; deposited = true;
+    }
   }
-  return { x, z, yaw, speedMs, t1, t4, t3, jawGap, carrying, deposited, showUS, showCam, usDist, collectTimer, step };
+  return { x, z, yaw, speedMs, t1, t4, t3, jawGap, carrying, deposited, showUS, showCam, collectTimer, step };
 }
 
 function applyMissionFrame(ms) {
@@ -2042,6 +2211,9 @@ function applyMissionFrame(ms) {
   state.lastStability = stab;
   if (state.ui.showCoG) rebuildTippingOverlay3D(stab);
 
+  const colChk = checkRoverArenaCollision(ms.x, ms.z);
+  state.mission.minWallClearMm = colChk.clearMm;
+
   document.querySelectorAll(".step-btn").forEach(el => {
     const s = parseInt(el.dataset.step, 10);
     el.classList.toggle("active", s === ms.step);
@@ -2053,11 +2225,9 @@ function applyMissionFrame(ms) {
   setH("mis-slope", `${liveSlope.toFixed(1)} %`);
   setH("mis-pivot", `${deg(surf.alphaPivot).toFixed(1)}°`);
   setH("mis-wheels", `${state.suspension.wheelsOnGround}/4`, state.suspension.wheelsOnGround === 4 ? "c-ok" : "c-warn");
-  setH("mis-us", ms.usDist > 800 ? ">800 mm" : `${ms.usDist} mm`, ms.usDist <= 180 ? "c-warn" : "");
+  setH("mis-clear", colChk.clearMm > 500 ? ">500 mm" : `${colChk.clearMm.toFixed(0)} mm`, colChk.hit ? "c-err" : (colChk.clearMm < 60 ? "c-warn" : "c-ok"));
   setH("mis-kstab", stab.kMin > 10 ? ">10" : stab.kMin.toFixed(2), stab.stable ? "c-ok" : "c-err");
   setH("mis-timer", `${ms.collectTimer.toFixed(1)}s/8s`, ms.collectTimer <= 8 ? "c-ok" : "c-err");
-  setH("mis-bat", `${state.mission.batteryPct.toFixed(0)}%`, "c-ok");
-  if (statusLedMesh) statusLedMesh.material.color.setHex(state.mission.batteryPct > 25 ? 0x10b981 : 0xef4444);
 
   updateArmPose3D();
   if (state.ui.followCam && (state.mission.playing || state.mission.manualDrive)) {
@@ -2068,12 +2238,38 @@ function applyMissionFrame(ms) {
 }
 
 // ============================================================================
-// 7. MISE À JOUR BASCULEMENT, GRAPHIQUES 2D & WORKSPACE
+// 8. MISE À JOUR BASCULEMENT, GRAPHIQUES 2D & SYNCHRONISATION GLOBALE
 // ============================================================================
+function updateMissionSyncStrip() {
+  const el = document.getElementById("mis-sync-strip");
+  if (!el) return;
+  const p = state.params, rv = state.rover, s = state.lastStability || computeStabilityAnalysis();
+  el.innerHTML =
+    `<b>Étude active :</b> L₁=${p.L1} · L₂=${p.L2} · L₃=${p.L3} mm · d<sub>av</sub>=${rv.dAv} mm · x<sub>bat</sub>=${state.mass.xBat} mm<br>` +
+    `<b>Masse :</b> ${s.mTot.toFixed(2)} kg · <b>Objet :</b> D=${rv.objD} mm, Z=${rv.objZPlat} mm · <b>Interf. :</b> <span class="${state.lastInterferences.length ? 'c-err' : 'c-ok'}">${state.lastInterferences.length}</span>`;
+}
+
 function updateTippingStudy() {
   const stab = computeStabilityAnalysis();
   state.lastStability = stab;
+  const intf = checkAssemblyInterferences();
+  state.lastInterferences = intf;
+
   if (batteryPackMesh) batteryPackMesh.position.set(state.mass.xBat, ROVER_GEO.hRover, 0);
+  if (batteryBodyMesh) {
+    const batHit = intf.some(i => i.code.startsWith("BAT") || i.code === "ARM_BAT");
+    batteryBodyMesh.material = batHit ? MAT_ROVER.batteryWarn : MAT_ROVER.battery;
+  }
+
+  // Bandeau d'alerte interférence de matière
+  const iWrap = document.getElementById("global-intf-wrap");
+  const iMsg = document.getElementById("global-intf-msg");
+  if (iWrap && iMsg) {
+    if (intf.length > 0 && state.appMode !== "simulation" && state.appMode !== "history") {
+      iWrap.style.display = "block";
+      iMsg.textContent = intf[0].msg;
+    } else iWrap.style.display = "none";
+  }
 
   const m = state.mass, sc = 100 / Math.max(12.0, stab.mTot);
   const mt = document.getElementById("mass-total-txt");
@@ -2094,7 +2290,7 @@ function updateTippingStudy() {
 
   for (const [k, val] of [["fl", stab.nFL], ["fr", stab.nFR], ["rl", stab.nRL], ["rr", stab.nRR]]) {
     const c = document.getElementById("wc-" + k), v = document.getElementById("wn-" + k);
-    if (v) v.textContent = val < 0 ? `LÈVE` : `${val.toFixed(1)} N`;
+    if (v) v.textContent = val < 0 ? "LÈVE" : `${val.toFixed(1)} N`;
     if (c) c.classList.toggle("lift", val < 0);
   }
 
@@ -2107,15 +2303,8 @@ function updateTippingStudy() {
   setK("hud-tip-k", kTxt, kCol);
   setK("hud-tip-mav", `${stab.margAv >= 0 ? "+" : ""}${stab.margAv.toFixed(0)} mm`);
   setK("hud-tip-mar", `${stab.margAr >= 0 ? "+" : ""}${stab.margAr.toFixed(0)} mm`);
-  setK("hud-tip-slope", `${state.mass.slopePct} %`);
-
-  const pWarn = document.getElementById("pivot-mount-warning");
-  if (pWarn) {
-    if (!stab.clearsPivotJoint && state.rover.dir === 1) {
-      pWarn.style.display = "block";
-      pWarn.innerHTML = `⚠ Base sur pivot avant (<b>d<sub>av</sub> ≥ 171 mm</b> conseillé)`;
-    } else pWarn.style.display = "none";
-  }
+  const hi = document.getElementById("hud-tip-intf");
+  if (hi) { hi.textContent = `${intf.length}`; hi.className = intf.length === 0 ? "c-ok" : "c-err"; }
 
   if (state.appMode === "tipping") {
     const beta = Math.atan(state.mass.slopePct / 100.0);
@@ -2141,7 +2330,8 @@ function updateTippingStudy() {
 
   if (state.appMode !== "simulation") rebuildTippingOverlay3D(stab);
   drawTippingCurve2D();
-  updateCDCChecklist(stab);
+  updateCDCChecklist(stab, intf);
+  updateMissionSyncStrip();
 }
 
 function drawTippingCurve2D() {
@@ -2157,8 +2347,9 @@ function drawTippingCurve2D() {
   for (let d = dMin; d <= dMax; d += 8) {
     const wc = evaluateWorstCaseStabilityAtDav(d);
     const ev = evaluateCDC(state.params, d, state.rover.hRover, phiRad);
+    const noIntf = checkAssemblyInterferences(d, wc.xBat).length === 0;
     ptsAv.push({ d, v: wc.flatDeployed.margAv }); ptsAr.push({ d, v: wc.rampUpFolded.margAr });
-    if (ev.pct >= 100 && wc.flatDeployed.margAv > 30 && wc.rampUpFolded.margAr > 30 && wc.flatDeployed.clearsPivotJoint) {
+    if (ev.pct >= 100 && wc.flatDeployed.margAv > 30 && wc.rampUpFolded.margAr > 30 && noIntf) {
       g.fillStyle = "rgba(16, 185, 129, 0.22)";
       g.fillRect(toX(d - 4), pT, toX(d + 4) - toX(d - 4), h - pT - pB);
     }
@@ -2185,21 +2376,21 @@ function drawTippingCurve2D() {
   g.fillText(`d=${state.rover.dAv}`, clamp(xC - 14, pL, w - 45), h - 6);
 }
 
-function updateCDCChecklist(stab) {
+function updateCDCChecklist(stab, intf) {
   const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
-  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
+  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv, state.mass.xBat);
   const items = [
-    { l: `Masse ≤ 12 kg (${stab.mTot.toFixed(1)} kg)`, ok: stab.massOk },
-    { l: `Hauteur plié ≤ 500 mm (${stab.foldedHeightMm.toFixed(0)} mm)`, ok: stab.heightOk },
+    { l: `Masse ≤ 12 kg (${stab.mTot.toFixed(2)} kg)`, ok: stab.massOk },
+    { l: `Gabarit bras plié (${stab.foldedHeightMm.toFixed(0)} mm ≤ 500)`, ok: stab.heightOk && stab.foldedMaxX <= ROVER_GEO.frontX + 25 },
     { l: `Saisie CDC (${ev.pct.toFixed(0)} %)`, ok: ev.pct >= 100 },
     { l: `Stable déployé (100 g)`, ok: wc.flatDeployed.stable },
     { l: `Stable rampe 15 %`, ok: wc.rampUpFolded.stable },
-    { l: `Base sur châssis AR rigide`, ok: stab.clearsPivotJoint, warn: true },
+    { l: `Interférences matière (${intf.length})`, ok: intf.length === 0 },
   ];
   const el = document.getElementById("cdc-checklist");
-  if (el) el.innerHTML = items.map(i => `<div class="cdc-item"><span>${i.l}</span><span class="cdc-tag ${i.ok ? 'badge-ok' : (i.warn ? 'badge-warn' : 'badge-err')}">${i.ok ? 'OK' : (i.warn ? 'PIVOT' : 'NON')}</span></div>`).join("");
+  if (el) el.innerHTML = items.map(i => `<div class="cdc-item"><span>${i.l}</span><span class="cdc-tag ${i.ok ? 'badge-ok' : 'badge-err'}">${i.ok ? 'OK' : 'NON'}</span></div>`).join("");
 
-  const allOk = items.filter(i => !i.warn).every(i => i.ok);
+  const allOk = items.every(i => i.ok);
   const pill = document.getElementById("global-cdc-pill");
   if (pill) { pill.className = "cdc-pill" + (allOk ? "" : " err"); pill.textContent = allOk ? "● CDC OK" : "▲ HORS CDC"; }
 }
@@ -2207,17 +2398,30 @@ function updateCDCChecklist(stab) {
 function optimizeArmPositionForStabilityAndCDC() {
   const phiRad = state.target.phi || rad(90);
   let best = null;
-  for (let dAv = 120; dAv <= 320; dAv += 5) {
+  for (let dAv = 120; dAv <= 280; dAv += 5) {
+    const safeBat = getSafeBatteryX(dAv, state.mass.xBat);
     const ev = evaluateCDC(state.params, dAv, state.rover.hRover, phiRad);
-    const wc = evaluateWorstCaseStabilityAtDav(dAv);
-    const score = ev.pct * 50 + Math.min(wc.flatDeployed.margAv, wc.rampUpFolded.margAr) * 2.5 + (wc.flatDeployed.clearsPivotJoint ? 250 : 0) + (wc.flatDeployed.stable && wc.rampUpFolded.stable ? 500 : -2000);
-    if (!best || score > best.score) best = { dAv, ev, wc, score };
+    const wc = evaluateWorstCaseStabilityAtDav(dAv, safeBat);
+    const intfCnt = checkAssemblyInterferences(dAv, safeBat).length;
+    const score = ev.pct * 60 + Math.min(wc.flatDeployed.margAv, wc.rampUpFolded.margAr) * 2.5
+      - intfCnt * 1200 + (wc.flatDeployed.stable && wc.rampUpFolded.stable ? 500 : -2000);
+    if (!best || score > best.score) best = { dAv, safeBat, ev, wc, intfCnt, score };
   }
   if (!best) return;
+  state.mass.xBat = best.safeBat;
+  syncMassInputsUI();
   onRoverMountInput("dav", best.dAv);
   const out = document.getElementById("tip-opt-out");
   out.style.display = "block";
-  out.innerHTML = `<b style="color:var(--ok);">Optimal : d<sub>av</sub> = ${best.dAv} mm</b> · CDC ${best.ev.pct.toFixed(0)}% · AV +${best.wc.flatDeployed.margAv.toFixed(0)} mm · AR +${best.wc.rampUpFolded.margAr.toFixed(0)} mm`;
+  out.innerHTML = `<b style="color:var(--ok);">Optimal : d<sub>av</sub>=${best.dAv} · x<sub>bat</sub>=${best.safeBat} mm</b> · CDC ${best.ev.pct.toFixed(0)}% · Interf. ${best.intfCnt}`;
+  saveStudyToHistory(`Opt. Basculement (d_av=${best.dAv})`, true);
+}
+
+function launchMissionFromCurrentStudy() {
+  setAppMode("mission");
+  resetMission();
+  state.mission.playing = true;
+  updateMissionButtonsUI();
 }
 
 function applyTippingScenario(kind) {
@@ -2302,10 +2506,202 @@ function optimizeArmForCDC() {
   const out = document.getElementById("cdc-opt-out");
   out.style.display = "block";
   out.innerHTML = `<b style="color:var(--ok);">Optimisé (${best.ev.pct.toFixed(0)}%)</b> · L₁=${best.L1}, L₂=${best.L2}, L₃=${best.L3} mm`;
+  saveStudyToHistory(`Opt. Longueurs (${best.L1}/${best.L2}/${best.L3})`, true);
 }
 
 // ============================================================================
-// 8. POSE 3D, ÉTIQUETTES & CONTRÔLES UI
+// 9. HISTORIQUE PERSISTANT DES ÉTUDES (LOCALSTORAGE + RESTAURATION + COMPARAISON)
+// ============================================================================
+const HIST_KEY = "um6p_emines_rover_studies_v1";
+
+function loadHistoryFromStorage() {
+  try {
+    const raw = localStorage.getItem(HIST_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) state.history = parsed;
+    }
+  } catch (e) {}
+  renderHistoryUI();
+}
+
+function persistHistory() {
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(state.history.slice(0, 60))); } catch (e) {}
+}
+
+function buildCurrentStudySnapshot(label) {
+  const stab = computeStabilityAnalysis();
+  const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv, state.mass.xBat);
+  const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
+  const intf = checkAssemblyInterferences();
+  const allOk = stab.massOk && stab.heightOk && ev.pct >= 100 && wc.flatDeployed.stable && wc.rampUpFolded.stable && intf.length === 0;
+  return {
+    id: Date.now() + "-" + Math.floor(Math.random() * 999),
+    date: new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+    label: label || `Étude #${state.history.length + 1}`,
+    params: { L1: state.params.L1, L2: state.params.L2, L3: state.params.L3, a: state.params.a, h0: state.params.h0 },
+    rover: { dir: state.rover.dir, dAv: state.rover.dAv, zLat: state.rover.zLat, hRover: state.rover.hRover, objD: state.rover.objD, objZPlat: state.rover.objZPlat, phiDeg: Math.round(deg(state.target.phi || rad(90))) },
+    mass: { ...state.mass },
+    results: {
+      mTot: Number(stab.mTot.toFixed(2)),
+      cdcPct: Number(ev.pct.toFixed(0)),
+      foldedH: Number(stab.foldedHeightMm.toFixed(0)),
+      kAv: Number(Math.min(99, wc.flatDeployed.kMin).toFixed(2)),
+      margAv: Number(wc.flatDeployed.margAv.toFixed(0)),
+      kAr15: Number(Math.min(99, wc.rampUpFolded.kMin).toFixed(2)),
+      margAr15: Number(wc.rampUpFolded.margAr.toFixed(0)),
+      intfCount: intf.length,
+      cdcOk: allOk,
+    },
+  };
+}
+
+function saveStudyToHistory(label, silent = false) {
+  const snap = buildCurrentStudySnapshot(label);
+  state.history.unshift(snap);
+  persistHistory();
+  renderHistoryUI();
+  if (!silent && state.appMode !== "history") {
+    const b = document.getElementById("hist-count");
+    if (b) { b.style.background = "#bbf7d0"; setTimeout(() => { b.style.background = ""; }, 600); }
+  }
+}
+
+function saveStudyFromInput() {
+  const inp = document.getElementById("hist-label-input");
+  const txt = (inp && inp.value.trim()) ? inp.value.trim() : `Révision #${state.history.length + 1}`;
+  saveStudyToHistory(txt, false);
+  if (inp) inp.value = "";
+}
+
+function restoreStudyFromHistory(id) {
+  const item = state.history.find(h => h.id === id);
+  if (!item) return;
+  Object.assign(state.params, item.params);
+  state.rover.dir = item.rover.dir;
+  state.rover.dAv = item.rover.dAv;
+  state.rover.zLat = item.rover.zLat;
+  state.rover.objD = item.rover.objD;
+  state.rover.objZPlat = item.rover.objZPlat;
+  state.target.phi = rad(item.rover.phiDeg || 90);
+  Object.assign(state.mass, item.mass);
+
+  // Synchroniser tous les champs UI (Bras, Implantation, Basculement, Mission)
+  document.getElementById("p-L1").value = state.params.L1;
+  document.getElementById("p-L2").value = state.params.L2;
+  document.getElementById("p-L3").value = state.params.L3;
+  document.getElementById("p-a").value  = state.params.a;
+  document.getElementById("p-h0").value = state.params.h0;
+  for (const k of ["sl-dav","num-dav","sl-tip-dav","num-tip-dav"]) document.getElementById(k).value = state.rover.dAv;
+  document.getElementById("sl-zlat").value = state.rover.zLat; document.getElementById("num-zlat").value = state.rover.zLat;
+  document.getElementById("sl-objd").value = state.rover.objD; document.getElementById("num-objd").value = state.rover.objD;
+  document.getElementById("sl-objz").value = state.rover.objZPlat; document.getElementById("num-objz").value = state.rover.objZPlat;
+  document.getElementById("sl-pred-phi").value = item.rover.phiDeg || 90; document.getElementById("num-pred-phi").value = item.rover.phiDeg || 90;
+  document.getElementById("btn-dir-fwd").classList.toggle("active", state.rover.dir === 1);
+  document.getElementById("btn-dir-rev").classList.toggle("active", state.rover.dir === -1);
+  syncMassInputsUI();
+
+  rebuildMechanicalAssembly();
+  updateUI();
+  updateTippingStudy();
+  renderHistoryUI();
+}
+
+function compareStudy(id) {
+  state.compareId = (state.compareId === id) ? null : id;
+  renderHistoryUI();
+}
+function clearComparison() { state.compareId = null; renderHistoryUI(); }
+
+function deleteHistoryItem(id) {
+  state.history = state.history.filter(h => h.id !== id);
+  if (state.compareId === id) state.compareId = null;
+  persistHistory(); renderHistoryUI();
+}
+
+function clearHistoryAll() {
+  state.history = []; state.compareId = null;
+  persistHistory(); renderHistoryUI();
+}
+
+function exportHistoryJSON() {
+  const blob = new Blob([JSON.stringify({ project: "UM6P · EMINES Rover 3DDL", exportedAt: new Date().toISOString(), history: state.history }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "historique_etudes_rover.json"; a.click();
+}
+
+function importHistoryJSON(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const obj = JSON.parse(e.target.result);
+      const arr = Array.isArray(obj) ? obj : obj.history;
+      if (Array.isArray(arr)) {
+        state.history = [...arr, ...state.history].slice(0, 60);
+        persistHistory(); renderHistoryUI();
+      }
+    } catch (err) {}
+  };
+  r.readAsText(file);
+  input.value = "";
+}
+
+function renderHistoryUI() {
+  const cnt = document.getElementById("hist-count"); if (cnt) cnt.textContent = state.history.length;
+  const tb = document.getElementById("hist-total-badge"); if (tb) tb.textContent = `${state.history.length} ÉTUDE${state.history.length > 1 ? 'S' : ''}`;
+
+  const cmpSec = document.getElementById("hist-compare-sec");
+  const cmpBody = document.getElementById("hist-compare-body");
+  if (cmpSec && cmpBody) {
+    const ref = state.history.find(h => h.id === state.compareId);
+    if (ref) {
+      const cur = buildCurrentStudySnapshot("Actuel");
+      const fmtD = (a, b, unit = "") => { const d = a - b; return `${d >= 0 ? "+" : ""}${Number(d.toFixed(2))}${unit}`; };
+      cmpSec.style.display = "block";
+      cmpBody.innerHTML = `
+        <div style="font-size:11px; font-weight:600; color:var(--accent); margin-bottom:4px;">Réf : ${ref.label} (${ref.date})</div>
+        <table class="cmp-table">
+          <thead><tr><th>Critère</th><th>Réf.</th><th>Actuel</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>L₁ / L₂ / L₃</td><td>${ref.params.L1}/${ref.params.L2}/${ref.params.L3}</td><td>${cur.params.L1}/${cur.params.L2}/${cur.params.L3}</td><td>—</td></tr>
+            <tr><td>d<sub>av</sub> / x<sub>bat</sub></td><td>${ref.rover.dAv}/${ref.mass.xBat}</td><td>${cur.rover.dAv}/${cur.mass.xBat}</td><td>${fmtD(cur.rover.dAv, ref.rover.dAv)}</td></tr>
+            <tr><td>Masse tot.</td><td>${ref.results.mTot} kg</td><td>${cur.results.mTot} kg</td><td>${fmtD(cur.results.mTot, ref.results.mTot, " kg")}</td></tr>
+            <tr><td>CDC 5×5</td><td>${ref.results.cdcPct}%</td><td>${cur.results.cdcPct}%</td><td>${fmtD(cur.results.cdcPct, ref.results.cdcPct, "%")}</td></tr>
+            <tr><td>Marge AV</td><td>+${ref.results.margAv}</td><td>+${cur.results.margAv}</td><td>${fmtD(cur.results.margAv, ref.results.margAv)}</td></tr>
+            <tr><td>Marge AR 15%</td><td>+${ref.results.margAr15}</td><td>+${cur.results.margAr15}</td><td>${fmtD(cur.results.margAr15, ref.results.margAr15)}</td></tr>
+          </tbody>
+        </table>`;
+    } else cmpSec.style.display = "none";
+  }
+
+  const list = document.getElementById("hist-list");
+  if (!list) return;
+  if (state.history.length === 0) {
+    list.innerHTML = `<div class="diag" style="margin-top:0; text-align:center;">Aucune étude enregistrée.<br>Les optimisations et sauvegardes apparaîtront ici.</div>`;
+    return;
+  }
+  list.innerHTML = state.history.map(h => `
+    <div class="hist-card ${state.compareId === h.id ? 'selected' : ''}">
+      <div class="hist-top">
+        <span class="hist-name">${h.label}</span>
+        <span class="badge ${h.results.cdcOk ? 'badge-ok' : 'badge-err'}">${h.results.cdcOk ? 'CDC OK' : 'HORS CDC'}</span>
+      </div>
+      <div class="hist-meta">${h.date} · Interf: ${h.results.intfCount}</div>
+      <div class="hist-vals">
+        L=${h.params.L1}/${h.params.L2}/${h.params.L3} · d<sub>av</sub>=${h.rover.dAv} · x<sub>bat</sub>=${h.mass.xBat}<br>
+        M=${h.results.mTot} kg · CDC=${h.results.cdcPct}% · AV +${h.results.margAv} · AR15 +${h.results.margAr15}
+      </div>
+      <div class="hist-actions">
+        <button class="btn btn-sm" onclick="restoreStudyFromHistory('${h.id}')">Charger</button>
+        <button class="btn btn-ghost btn-sm" onclick="compareStudy('${h.id}')">${state.compareId === h.id ? 'Comparé' : 'Comparer'}</button>
+        <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--err);" onclick="deleteHistoryItem('${h.id}')">✕</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ============================================================================
+// 10. POSE 3D, ÉTIQUETTES & CONTRÔLES UI
 // ============================================================================
 let lastPts = null, graspAnim = null;
 
@@ -2405,14 +2801,14 @@ function updateUI() {
     b.className = "badge " + cls; b.textContent = txt;
   }
   updateArmPose3D();
-  if (state.appMode === "tipping" || state.appMode === "prediction") updateTippingStudy();
+  if (state.appMode !== "simulation" && state.appMode !== "mission") updateTippingStudy();
 }
 
 function setAppMode(mode) {
   state.appMode = mode; state.mission.playing = false; state.suspension.oscillating = false;
   updateMissionButtonsUI();
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-  for (const [m, id] of [["simulation","view-simulation"],["prediction","view-prediction"],["tipping","view-tipping"],["mission","view-mission"]]) {
+  for (const [m, id] of [["simulation","view-simulation"],["prediction","view-prediction"],["tipping","view-tipping"],["mission","view-mission"],["history","view-history"]]) {
     document.getElementById(id).style.display = mode === m ? "block" : "none";
   }
   document.getElementById("hud-tipping").style.display = mode === "tipping" ? "block" : "none";
@@ -2434,7 +2830,8 @@ function setAppMode(mode) {
   if (mode === "simulation") setCameraPreset("iso");
   else if (mode === "prediction") { recomputePredictionWorkspace(); updateTippingStudy(); camera.position.set(-280, 350, 680); controls.target.set(80, 140, 0); controls.update(); }
   else if (mode === "tipping") { applyTippingScenario("deployed"); camera.position.set(-220, 330, 740); controls.target.set(20, 130, 0); controls.update(); }
-  else if (mode === "mission") { resetMission(); camera.position.set(-540, 540, 860); controls.target.set(160, 110, 0); controls.update(); }
+  else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); camera.position.set(-540, 540, 860); controls.target.set(160, 110, 0); controls.update(); }
+  else if (mode === "history") { renderHistoryUI(); updateTippingStudy(); }
   updateArmPose3D();
 }
 
@@ -2512,7 +2909,7 @@ function onObjectPlacementInput(which, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
   document.getElementById("sl-" + which).value = v; document.getElementById("num-" + which).value = v;
   if (which === "objd") state.rover.objD = v; else state.rover.objZPlat = v;
-  rebuildRoverAndCDC();
+  rebuildRoverAndCDC(); updateMissionSyncStrip();
 }
 
 function testCDCCorner(D, Z) { onObjectPlacementInput("objd", D); onObjectPlacementInput("objz", Z); simulateGraspObject(); }
@@ -2539,7 +2936,8 @@ function syncMassInputsUI() {
 
 function onMassInput(field, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
-  state.mass[field] = v; syncMassInputsUI(); updateTippingStudy();
+  state.mass[field] = field === "xBat" ? clamp(v, -208, 62) : v;
+  syncMassInputsUI(); updateTippingStudy();
 }
 
 function onParamChange() {
@@ -2673,27 +3071,29 @@ function resetSolidWorksPose() {
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 function openReportModal() {
-  const s = computeStabilityAnalysis(), wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
+  const s = computeStabilityAnalysis(), wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv, state.mass.xBat);
   const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
+  const intf = checkAssemblyInterferences();
   document.getElementById("report-content").innerHTML = `
     <div class="kpi-grid">
       <div class="kpi"><div class="kpi-l">Bras (L₁/L₂/L₃)</div><div class="kpi-v">${state.params.L1} / ${state.params.L2} / ${state.params.L3} mm</div></div>
-      <div class="kpi"><div class="kpi-l">Position d_av / x_bat</div><div class="kpi-v">${state.rover.dAv} / ${state.mass.xBat} mm</div></div>
+      <div class="kpi"><div class="kpi-l">d_av / x_bat</div><div class="kpi-v">${state.rover.dAv} / ${state.mass.xBat} mm</div></div>
       <div class="kpi"><div class="kpi-l">Masse (≤ 12 kg)</div><div class="kpi-v ${s.massOk ? 'c-ok' : 'c-err'}">${s.mTot.toFixed(2)} kg</div></div>
       <div class="kpi"><div class="kpi-l">Zone CDC</div><div class="kpi-v ${ev.pct >= 100 ? 'c-ok' : 'c-err'}">${ev.pct.toFixed(0)} %</div></div>
-      <div class="kpi"><div class="kpi-l">Marge AV (D=200)</div><div class="kpi-v">+${wc.flatDeployed.margAv.toFixed(0)} mm</div></div>
-      <div class="kpi"><div class="kpi-l">Marge AR (15%)</div><div class="kpi-v">+${wc.rampUpFolded.margAr.toFixed(0)} mm</div></div>
+      <div class="kpi"><div class="kpi-l">Marge AV / AR15</div><div class="kpi-v">+${wc.flatDeployed.margAv.toFixed(0)} / +${wc.rampUpFolded.margAr.toFixed(0)} mm</div></div>
+      <div class="kpi"><div class="kpi-l">Interférences</div><div class="kpi-v ${intf.length === 0 ? 'c-ok' : 'c-err'}">${intf.length}</div></div>
     </div>`;
   document.getElementById("modal-report").classList.add("open");
 }
 
 function exportReportJSON() {
-  const blob = new Blob([JSON.stringify({ institution: "UM6P · EMINES", params: state.params, rover: state.rover, mass: state.mass, stability: computeStabilityAnalysis() }, null, 2)], { type: "application/json" });
+  const snap = buildCurrentStudySnapshot("Bilan CDC");
+  const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bilan_rover_um6p_emines.json"; a.click();
 }
 
 // ============================================================================
-// 9. BOUCLE D'ANIMATION
+// 11. BOUCLE D'ANIMATION (AVEC ANTI-COLLISION EN PILOTAGE MANUEL)
 // ============================================================================
 function handleResize() {
   const w = container.clientWidth, h = container.clientHeight;
@@ -2727,7 +3127,7 @@ function animate(now) {
 
   if (state.appMode === "mission" && !state.mission.estop) {
     if (state.mission.playing) {
-      state.mission.t = Math.min(1, state.mission.t + dt / (26.0 / Math.max(0.2, state.mission.speedMult)));
+      state.mission.t = Math.min(1, state.mission.t + dt / (28.0 / Math.max(0.2, state.mission.speedMult)));
       state.mission.batteryPct = Math.max(82, state.mission.batteryPct - dt * 0.12);
       applyMissionFrame(computeMissionStateAtT(state.mission.t));
       if (state.mission.t >= 1) { state.mission.playing = false; updateMissionButtonsUI(); }
@@ -2742,16 +3142,26 @@ function animate(now) {
       if (pressedKeys.has("e")) trn -= 1;
       const yaw = state.mission.pose.yaw + trn * vYaw * dt;
       const dxL = fwd * vLin * dt, dzL = str * vLin * dt;
-      const nx = clamp(state.mission.pose.x + dxL * Math.cos(yaw) + dzL * Math.sin(yaw), -420, 4100);
-      const nz = clamp(state.mission.pose.z - dxL * Math.sin(yaw) + dzL * Math.cos(yaw), -720, 720);
+      const candX = clamp(state.mission.pose.x + dxL * Math.cos(yaw) + dzL * Math.sin(yaw), -420, 4800);
+      const candZ = clamp(state.mission.pose.z - dxL * Math.sin(yaw) + dzL * Math.cos(yaw), -720, 720);
+
+      // Anti-collision réel avec les murs du passage étroit et bords de rampe !
+      let nx = state.mission.pose.x, nz = state.mission.pose.z;
+      if (!checkRoverArenaCollision(candX, candZ).hit) { nx = candX; nz = candZ; }
+      else if (!checkRoverArenaCollision(candX, nz).hit) { nx = candX; }
+      else if (!checkRoverArenaCollision(nx, candZ).hit) { nz = candZ; }
+
+      const movedX = nx - state.mission.pose.x, movedZ = nz - state.mission.pose.z;
       const R = ROVER_GEO.wheelRadius;
-      state.mission.wheelAngles.fl -= (dxL - dzL) / R; state.mission.wheelAngles.fr -= (dxL + dzL) / R;
-      state.mission.wheelAngles.rl -= (dxL + dzL) / R; state.mission.wheelAngles.rr -= (dxL - dzL) / R;
+      state.mission.wheelAngles.fl -= (movedX - movedZ) / R; state.mission.wheelAngles.fr -= (movedX + movedZ) / R;
+      state.mission.wheelAngles.rl -= (movedX + movedZ) / R; state.mission.wheelAngles.rr -= (movedX - movedZ) / R;
       state.mission.pose.x = nx; state.mission.pose.z = nz; state.mission.pose.yaw = yaw;
       const surf = applyRoverSuspensionAndPose(nx, nz, yaw);
-      document.getElementById("mis-speed").textContent = `${(Math.hypot(dxL, dzL) / Math.max(dt, 1e-4) / 1000).toFixed(2)} m/s`;
+      const col = checkRoverArenaCollision(nx, nz);
+      document.getElementById("mis-speed").textContent = `${(Math.hypot(movedX, movedZ) / Math.max(dt, 1e-4) / 1000).toFixed(2)} m/s`;
       document.getElementById("mis-slope").textContent = `${(Math.tan(surf.pitch) * 100).toFixed(1)} %`;
       document.getElementById("mis-pivot").textContent = `${deg(surf.alphaPivot).toFixed(1)}°`;
+      document.getElementById("mis-clear").textContent = col.clearMm > 500 ? ">500 mm" : `${col.clearMm.toFixed(0)} mm`;
       if (state.ui.followCam) {
         const d = new THREE.Vector3(nx + 60, surf.yCenter + 125, nz).sub(controls.target).multiplyScalar(0.1);
         controls.target.add(d); camera.position.add(d);
@@ -2772,6 +3182,8 @@ function animate(now) {
 // Initialisation
 buildMissionArena();
 rebuildMechanicalAssembly();
+loadHistoryFromStorage();
+if (state.history.length === 0) saveStudyToHistory("Baseline CDC (Initial)", true);
 handleResize();
 setAppMode("prediction");
 updateUI();

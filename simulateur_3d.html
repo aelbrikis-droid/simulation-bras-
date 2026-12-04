@@ -1294,17 +1294,17 @@ const MAT = {
   metalEdge: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.40 }),
 };
 
-// Couleurs exactes extraites de Rover/Assemblage Rover.SLDASM (SolidWorks)
+// Apparences exactes SolidWorks (Rover/Assemblage Rover.SLDASM : châssis bois, moteurs PG42 bleu/noir, roues Mecanum alu/caoutchouc)
 const MAT_ROVER = {
-  plate: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.36, metalness: 0.45 }),
-  plateFront: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.36, metalness: 0.45 }),
-  corniere: new THREE.MeshStandardMaterial({ color: 0xa59e96, roughness: 0.40, metalness: 0.55 }),
-  moyeu: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.34, metalness: 0.52 }),
-  motor: new THREE.MeshStandardMaterial({ color: 0x484f59, roughness: 0.42, metalness: 0.55 }),
-  kp000: new THREE.MeshStandardMaterial({ color: 0xe5eaed, roughness: 0.32, metalness: 0.62 }),
-  wheel: new THREE.MeshStandardMaterial({ color: 0x4c4c4c, roughness: 0.52, metalness: 0.32 }),
-  fastener: new THREE.MeshStandardMaterial({ color: 0xc6c1bc, roughness: 0.28, metalness: 0.78 }),
-  shaft: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.26, metalness: 0.72 }),
+  plate: new THREE.MeshStandardMaterial({ map: createWoodTexture("#d49a66", "#9e6532", 11), roughness: 0.62, metalness: 0.04 }),
+  plateFront: new THREE.MeshStandardMaterial({ map: createWoodTexture("#d49a66", "#9e6532", 12), roughness: 0.62, metalness: 0.04 }),
+  corniere: new THREE.MeshStandardMaterial({ color: 0xaab2bc, roughness: 0.36, metalness: 0.62 }),
+  moyeu: new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.32, metalness: 0.68 }),
+  motor: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35 }),
+  kp000: new THREE.MeshStandardMaterial({ color: 0xc8cfd8, roughness: 0.32, metalness: 0.68 }),
+  wheel: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.32 }),
+  fastener: new THREE.MeshStandardMaterial({ color: 0xc6cbd2, roughness: 0.26, metalness: 0.80 }),
+  shaft: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, roughness: 0.26, metalness: 0.78 }),
   battery: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.22 }),
   batteryWarn: new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, roughness: 0.42 }),
   platform: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6, metalness: 0.2 }),
@@ -1449,6 +1449,36 @@ function getOrBuildArticulatedRover() {
       const geom = new THREE.BufferGeometry();
       geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       geom.setIndex(new THREE.BufferAttribute(idxA, 1));
+      // UV bois planaire sur les 2 plaques châssis (part 7 AV, part 10 AR)
+      if (pid === "7" || pid === "10") {
+        const uv = new Float32Array(p.nV * 2);
+        for (let k = 0; k < p.nV; k++) { uv[2*k] = pos[3*k]; uv[2*k+1] = pos[3*k+1]; }
+        geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      }
+      // Couleurs bi-ton SolidWorks sur le motoréducteur PG42 (part 5 : réducteur bleu roi #1732d6 + corps noir #22252b + arbre acier)
+      if (pid === "5") {
+        const col = new Float32Array(p.nV * 3);
+        const cBlue = new THREE.Color(0x1732d6), cDark = new THREE.Color(0x23262c), cSteel = new THREE.Color(0xb8c0ca);
+        for (let k = 0; k < p.nV; k++) {
+          const vx = pos[3*k];
+          const c = vx < -38.5 ? cSteel : (vx <= 2.0 ? cBlue : cDark);
+          col[3*k] = c.r; col[3*k+1] = c.g; col[3*k+2] = c.b;
+        }
+        geom.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      }
+      // Couleurs bi-ton SolidWorks sur les roues Mecanum (part 8 & 14 : flasques étoiles aluminium #b6beca + galets caoutchouc noir #22252a)
+      if (pid === "8" || pid === "14") {
+        const col = new Float32Array(p.nV * 3);
+        const cAlu = new THREE.Color(0xb6beca), cRub = new THREE.Color(0x22252a);
+        const xMid = pid === "8" ? -29.92 : 29.92, cy = 12.075, cz = 7.53;
+        for (let k = 0; k < p.nV; k++) {
+          const vx = pos[3*k], r = Math.hypot(pos[3*k+1] - cy, pos[3*k+2] - cz);
+          const isAlu = (r < 57.5) || (Math.abs(vx - xMid) > 18.0 && r < 72.5);
+          const c = isAlu ? cAlu : cRub;
+          col[3*k] = c.r; col[3*k+1] = c.g; col[3*k+2] = c.b;
+        }
+        geom.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      }
       geom.computeVertexNormals();
       partGeoms[pid] = geom;
       partMassProps[pid] = computeMeshVolumeAndCentroid(pos, idxA);
@@ -1468,7 +1498,7 @@ function getOrBuildArticulatedRover() {
       if (!geom) return;
       const mesh = new THREE.Mesh(geom, matByPart[inst.p] || MAT_ROVER.plate);
       mesh.castShadow = true; mesh.receiveShadow = true;
-      if (partEdges[pid]) mesh.add(new THREE.LineSegments(partEdges[pid], MAT.metalEdge));
+      if (partEdges[pid]) mesh.add(new THREE.LineSegments(partEdges[pid], (pid === "7" || pid === "10") ? MAT.edgeLine : MAT.metalEdge));
       const m = inst.m;
       const localMat = new THREE.Matrix4().set(
         m[0], m[3], m[6], m[9]*1000, m[1], m[4], m[7], m[10]*1000, m[2], m[5], m[8], m[11]*1000, 0, 0, 0, 1
@@ -1680,15 +1710,39 @@ let linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltI, bo
 let usingSolidWorksArm = false;
 const swArmMatCache = {};
 
-function getSolidWorksArmMaterial(hex) {
-  const key = (hex || "#cad1ee").toLowerCase();
+function getSolidWorksArmMaterial(token) {
+  const key = (token || "alu_bracket").toLowerCase();
   if (swArmMatCache[key]) return swArmMatCache[key];
-  const metallic = ["#e5ebed", "#e5eaed", "#cad1ee", "#c6c1bc", "#a59e96", "#999999", "#9696a1", "#ffcf80"].includes(key);
-  const mat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(key),
-    roughness: metallic ? 0.34 : 0.62,
-    metalness: metallic ? 0.58 : 0.08,
-  });
+  let mat;
+  if (key === "wood_base") {
+    mat = new THREE.MeshStandardMaterial({ map: createWoodTexture("#7b5d40", "#523a22", 21), roughness: 0.68, metalness: 0.04 });
+  } else if (key === "wood_bras1") {
+    mat = new THREE.MeshStandardMaterial({ map: createWoodTexture("#9b7146", "#6d4b29", 22), roughness: 0.64, metalness: 0.04 });
+  } else if (key === "wood_bras2") {
+    mat = new THREE.MeshStandardMaterial({ map: createWoodTexture("#b78858", "#875d34", 23), roughness: 0.60, metalness: 0.04 });
+  } else if (key === "wood_bielle") {
+    mat = new THREE.MeshStandardMaterial({ map: createWoodTexture("#8f5b2c", "#613916", 24), roughness: 0.66, metalness: 0.04 });
+  } else if (key === "wood_maniv") {
+    mat = new THREE.MeshStandardMaterial({ map: createWoodTexture("#946030", "#653c18", 25), roughness: 0.66, metalness: 0.04 });
+  } else if (key === "nema_stator") {
+    mat = new THREE.MeshStandardMaterial({ color: 0x1e222a, roughness: 0.50, metalness: 0.25 });
+  } else if (key === "nema_cap") {
+    mat = new THREE.MeshStandardMaterial({ color: 0x969ea8, roughness: 0.34, metalness: 0.62 });
+  } else if (key === "motor_support") {
+    mat = new THREE.MeshStandardMaterial({ color: 0x7b818a, roughness: 0.55, metalness: 0.22 });
+  } else if (key === "alu_bracket") {
+    mat = new THREE.MeshStandardMaterial({ color: 0x9da5b0, roughness: 0.36, metalness: 0.58 });
+  } else if (key === "alu_clamp") {
+    mat = new THREE.MeshStandardMaterial({ color: 0xb8c0ca, roughness: 0.32, metalness: 0.68 });
+  } else if (key === "sw_red") {
+    mat = new THREE.MeshStandardMaterial({ color: 0x8f2424, roughness: 0.45, metalness: 0.12 });
+  } else if (key === "sw_dark") {
+    mat = new THREE.MeshStandardMaterial({ color: 0x252930, roughness: 0.52, metalness: 0.15 });
+  } else if (key === "steel") {
+    mat = new THREE.MeshStandardMaterial({ color: 0xc4c9d0, roughness: 0.26, metalness: 0.78 });
+  } else {
+    mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(key), roughness: 0.48, metalness: 0.15 });
+  }
   swArmMatCache[key] = mat;
   return mat;
 }
@@ -1700,6 +1754,8 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
     const vB = decodeB64ToUint8(sm.v), qV = new Uint16Array(vB.buffer, vB.byteOffset, vB.byteLength / 2);
     const pos = new Float32Array(sm.nV * 3);
     const sp0 = sm.span[0] / 65535, sp1 = sm.span[1] / 65535, sp2 = sm.span[2] / 65535;
+    const isWood = sm.c && sm.c.startsWith("wood_");
+    const uv = isWood ? new Float32Array(sm.nV * 2) : null;
     for (let k = 0; k < sm.nV; k++) {
       let vx = sm.min[0] + qV[3 * k] * sp0;
       let vy = sm.min[1] + qV[3 * k + 1] * sp1;
@@ -1708,17 +1764,23 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
       if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
       if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
       pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;
+      if (uv) {
+        // Grain bois aligné sur la face supérieure pour la base (X,Z) et le long des bras (X,Y)
+        if (sm.c === "wood_base") { uv[2 * k] = vx; uv[2 * k + 1] = vz; }
+        else { uv[2 * k] = vx; uv[2 * k + 1] = vy; }
+      }
     }
     const iB = decodeB64ToUint8(sm.i);
     const idxA = sm.u32 ? new Uint32Array(iB.buffer, iB.byteOffset, iB.byteLength / 4) : new Uint16Array(iB.buffer, iB.byteOffset, iB.byteLength / 2);
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    if (uv) geom.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     geom.setIndex(new THREE.BufferAttribute(idxA, 1));
     geom.computeVertexNormals();
     const mesh = new THREE.Mesh(geom, getSolidWorksArmMaterial(sm.c));
     mesh.castShadow = true; mesh.receiveShadow = true;
     if (opts.addEdges && sm.nT < 2500) {
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), MAT.metalEdge));
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), isWood ? MAT.edgeLine : MAT.metalEdge));
     }
     grp.add(mesh);
   }

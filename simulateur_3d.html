@@ -540,8 +540,8 @@
           </div>
 
           <div id="panel-mgd">
-            <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-55" max="75" step="0.5" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" step="0.5" value="10" oninput="onAngleInput('t1', this.value)"></div>
-            <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.5" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.5" value="-22" oninput="onAngleInput('t4', this.value)"></div>
+            <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-55" max="75" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" step="0.1" value="10" oninput="onAngleInput('t1', this.value)"></div>
+            <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.1" value="-22" oninput="onAngleInput('t4', this.value)"></div>
             <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
             <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
             <button class="btn btn-ghost btn-sm" style="width:100%; margin-top:4px;" onclick="homeArmToLimitSwitches()">🏠 Initialiser sur butées (FC1 / FC2)</button>
@@ -943,29 +943,30 @@ function mgi3DDL(xM, yM, phi, p, config = "coude_haut") {
 
 function clearanceBras1TabToFC1(t1, p) {
   // Distance exacte du galet FC1 (SolidWorks) à la patte arrière de Bras 1 (u ∈ [-15, 15], v ∈ [15, 70])
-  const r = state.fc1Roller;
+  // Enfoncement d'actionnement du galet : 0.6 mm pour contact franc sur le fin de course
+  const r = state.fc1Roller, rEff = Math.max(0.5, r.r - 0.6);
   const dx = r.x, dy = r.y - p.h0;
   const ang = Math.PI / 2 - t1;
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const lx = dx * ca + dy * sa;
   const ly = -dx * sa + dy * ca;
   if (lx >= -15 && lx <= 15 && ly >= 15 && ly <= 70) {
-    return -r.r - Math.min(lx + 15, 15 - lx, ly - 15, 70 - ly);
+    return -rEff - Math.min(lx + 15, 15 - lx, ly - 15, 70 - ly);
   }
   const cx = clamp(lx, -15, 15), cy = clamp(ly, 15, 70);
-  return Math.hypot(lx - cx, ly - cy) - r.r;
+  return Math.hypot(lx - cx, ly - cy) - rEff;
 }
 
 function clearanceBielleIToFC2(t4, p) {
-  // Distance exacte du galet FC2 (SolidWorks) à la manivelle (segment [0, a], demi-largeur 15 mm)
-  const r = state.fc2Roller;
+  // Distance exacte du galet FC2 (SolidWorks) à la manivelle (segment [0, a], rayon arrondi exact 15 mm)
+  const r = state.fc2Roller, rEff = Math.max(0.5, r.r - 0.6);
   const dx = r.x, dy = r.y - p.h0;
   const ang = t4 + Math.PI;
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const lx = dx * ca + dy * sa;
   const ly = -dx * sa + dy * ca;
   const cx = clamp(lx, 0, p.a);
-  return Math.hypot(lx - cx, ly) - (15.0 + r.r);
+  return Math.hypot(lx - cx, ly) - (15.0 + rEff);
 }
 
 function updatePhysicalStopAngles() {
@@ -1888,7 +1889,13 @@ function buildSwSubmeshGroup(submeshes, opts = {}) {
       let vx = sm.min[0] + qV[3 * k] * sp0;
       let vy = sm.min[1] + qV[3 * k + 1] * sp1;
       let vz = sm.min[2] + qV[3 * k + 2] * sp2;
-      if (opts.scalePosX && vx > 0) vx *= opts.scalePosX;
+      if (opts.stretchPosX) {
+        // Étire uniquement la partie droite [15, L_cad-15] et translate l'extrémité arrondie sans la déformer
+        const { fromL, toL } = opts.stretchPosX;
+        const endStart = fromL - 15;
+        if (vx >= endStart) vx += (toL - fromL);
+        else if (vx > 15 && endStart > 15) vx = 15 + (vx - 15) * ((toL - 30) / (fromL - 30));
+      } else if (opts.scalePosX && vx > 0) vx *= opts.scalePosX;
       if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
       if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
       pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;
@@ -1936,16 +1943,16 @@ function rebuildMechanicalAssembly() {
 
     linkBras1 = new THREE.Group();
     linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_hub, {}));
-    linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_link, { scalePosX: sL1, addEdges: true }));
+    linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_link, { stretchPosX: { fromL: cad.L1, toL: p.L1 }, addEdges: true }));
 
     linkManiv = new THREE.Group();
     linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_hub, {}));
-    linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_link, { scalePosX: sA, addEdges: true }));
+    linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_link, { stretchPosX: { fromL: cad.a, toL: p.a }, addEdges: true }));
 
-    linkBielle = buildSwSubmeshGroup(swArm.groups.bielle_link, { scalePosX: sL1, addEdges: true });
+    linkBielle = buildSwSubmeshGroup(swArm.groups.bielle_link, { stretchPosX: { fromL: cad.L1, toL: p.L1 }, addEdges: true });
 
     linkBras2 = new THREE.Group();
-    linkBras2.add(buildSwSubmeshGroup(swArm.groups.bras2_link, { scalePosX: sL2, scaleNegX: sA, addEdges: true }));
+    linkBras2.add(buildSwSubmeshGroup(swArm.groups.bras2_link, { stretchPosX: { fromL: cad.L2, toL: p.L2 }, scaleNegX: sA, addEdges: true }));
     // Dynamixel AX-12A #1 (poignet θ₃) fixé à l'extrémité de Bras 2 en B (plan médian z = -3.8 mm)
     const wristServo = createDynamixelAX12A(0.76);
     wristServo.position.set(p.L2, 0, -3.8);

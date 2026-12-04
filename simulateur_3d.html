@@ -650,7 +650,7 @@
             <button id="btn-priority-rear" class="active" onclick="setTippingPriority(-1)">Priorité : bras arrière</button>
             <button id="btn-priority-front" onclick="setTippingPriority(1)">Priorité : bras avant</button>
           </div>
-          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="166" max="266" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="166" max="266" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="165" max="353" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
           <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Couple frein / roue (N·m)</label><input type="range" id="sl-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"><input type="number" id="num-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"></div>
           <div class="ctrl"><label>Adhérence pneus μ</label><input type="range" id="sl-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"><input type="number" id="num-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"></div>
@@ -3311,8 +3311,8 @@ function onTargetInput(axis, val) {
 }
 
 function syncDavRangeForDirection(dir) {
-  const minD = dir === 1 ? 166 : 70;
-  const maxD = dir === 1 ? 266 : 258;
+  const minD = dir === 1 ? 165 : 70;
+  const maxD = dir === 1 ? 353 : 258;
   state.rover.dAv = clamp(state.rover.dAv, minD, maxD);
   for (const id of ["sl-tip-dav", "num-tip-dav"]) {
     const e = document.getElementById(id);
@@ -3337,8 +3337,8 @@ function setArmDirection(dir) {
 function onRoverMountInput(which, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
   if (which === "dav") {
-    const minD = state.rover.dir === 1 ? 166 : 70;
-    const maxD = state.rover.dir === 1 ? 266 : 258;
+    const minD = state.rover.dir === 1 ? 165 : 70;
+    const maxD = state.rover.dir === 1 ? 353 : 258;
     const vc = state.appMode === "tipping" ? clamp(v, minD, maxD) : v;
     state.rover.dAv = vc;
     for (const id of ["sl-dav", "num-dav", "sl-tip-dav", "num-tip-dav"]) { const e = document.getElementById(id); if (e) e.value = vc; }

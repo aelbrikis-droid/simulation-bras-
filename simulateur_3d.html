@@ -10,6 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
   <script src="rover_solidworks_mesh.js"></script>
+  <script src="bras_solidworks_mesh.js"></script>
   <style>
     :root {
       --bg: #edf1f6;
@@ -542,6 +543,7 @@
             <div class="ctrl"><label>θ<sub>1</sub> Bras 1 (°)</label><input type="range" id="sl-t1" min="-55" max="75" step="0.5" value="10" oninput="onAngleInput('t1', this.value)"><input type="number" id="num-t1" step="0.5" value="10" oninput="onAngleInput('t1', this.value)"></div>
             <div class="ctrl"><label>θ<sub>4</sub> Manivelle (°)</label><input type="range" id="sl-t4" min="-75" max="60" step="0.5" value="-22" oninput="onAngleInput('t4', this.value)"><input type="number" id="num-t4" step="0.5" value="-22" oninput="onAngleInput('t4', this.value)"></div>
             <div class="ctrl"><label>θ<sub>3</sub> Poignet (°)</label><input type="range" id="sl-t3" min="-120" max="120" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"><input type="number" id="num-t3" step="0.5" value="-22" oninput="onAngleInput('t3', this.value)"></div>
+            <div class="ctrl"><label>Pince AX-12A</label><input type="range" id="sl-grip" min="10" max="26" step="1" value="18" oninput="onGripperInput(this.value)"><input type="number" id="num-grip" step="1" value="18" oninput="onGripperInput(this.value)"></div>
           </div>
 
           <div id="panel-mgi" style="display:none;">
@@ -643,6 +645,7 @@
               <div id="mseg-obj"   style="background:#06b6d4;"></div>
             </div>
           </div>
+          <div id="rover-cog-auto" class="sync-strip" style="margin-top:8px; margin-bottom:0;"></div>
         </section>
 
         <section class="sec">
@@ -652,7 +655,6 @@
             <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
           </div>
           <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="-30" max="340" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>CoG maquette x<sub>G</sub></label><input type="range" id="sl-xgr" min="-160" max="80" step="5" value="-55" oninput="onMassInput('xGr', this.value)"><input type="number" id="num-xgr" step="5" value="-55" oninput="onMassInput('xGr', this.value)"></div>
           <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Freinage (m/s²)</label><input type="range" id="sl-brake" min="-2.0" max="3.0" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"><input type="number" id="num-brake" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"></div>
 
@@ -797,7 +799,7 @@
           <div class="field-item"><span>L<sub>2</sub></span><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"></div>
           <div class="field-item"><span>L<sub>3</sub></span><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"></div>
           <div class="field-item"><span>a</span><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"></div>
-          <div class="field-item"><span>h<sub>0</sub></span><input type="number" id="p-h0" value="57" min="35" max="180" onchange="onParamChange()"></div>
+          <div class="field-item"><span>h<sub>0</sub></span><input type="number" id="p-h0" value="56" min="35" max="180" onchange="onParamChange()"></div>
         </div>
       </section>
 
@@ -848,9 +850,10 @@ const ROVER_GEO = {
 };
 
 const state = {
-  params: { L1: 185, L2: 265, L3: 65, a: 55, h0: 57, t1Min: -22, t1Max: 75, t4Min: -75, t4Max: 16, t3Max: 120 },
+  params: { L1: 185, L2: 265, L3: 65, a: 55, h0: 56, t1Min: -22, t1Max: 75, t4Min: -75, t4Max: 16, t3Max: 120 },
   rover: { dir: 1, dAv: 175, zLat: 0, hRover: 113.0, objD: 150, objZPlat: 0 },
-  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, xGr: -55, yGr: 88, slopePct: 0, brakeAcc: 0.0 },
+  mass: { mRover: 6.9, mArm: 1.8, mObjG: 100, slopePct: 0, brakeAcc: 0.0 },
+  gripperHalfGap: 18,
   suspension: { benchMode: "off", bumpH: 0, oscillating: false, oscPhase: 0, alphaPivot: 0, rearRoll: 0, pitch: 0, wheelsOnGround: 4 },
   mission: {
     playing: false, step: 1, t: 0, speedMult: 1.0, roverSpeedMs: 0.25,
@@ -1095,8 +1098,43 @@ function autoResolveInterferences() {
 }
 
 // ============================================================================
-// 4. MOTEUR STATIQUE & QUASI-STATIQUE D'ÉTUDE DE BASCULEMENT
+// 4. MOTEUR STATIQUE & QUASI-STATIQUE D'ÉTUDE DE BASCULEMENT (CoG CAO PHYSIQUE)
 // ============================================================================
+const roverCadCoG = { x: -24.4, y: 85.6, z: 0.0, volCm3: 4218.2, ready: false };
+
+// Densités physiques réelles (kg/m³) par pièce SolidWorks du Rover
+const ROVER_PART_DENSITY = {
+  0: 7850, 1: 7850, 15: 7850, 16: 7850,   // Vis, écrous, rondelles, circlips, arbre acier
+  2: 6600, 11: 6600,                       // Paliers KP000 alliage zinc/fonte
+  4: 2700, 12: 2700, 6: 2700, 9: 2700,     // Moyeux & cornières aluminium
+  7: 2700, 10: 2700,                       // Plaques châssis AV/AR aluminium
+  5: 4600,                                 // Motoréducteurs PG42-4260 (cuivre/acier)
+  8: 1450, 14: 1450,                       // Roues Mecanum (moyeu alu + galets caoutchouc)
+};
+
+// Intégration géométrique exacte du volume et centroïde d'un maillage fermé (théorème de la divergence)
+function computeMeshVolumeAndCentroid(posArr, idxArr) {
+  let vol6 = 0, cx = 0, cy = 0, cz = 0;
+  for (let i = 0; i < idxArr.length; i += 3) {
+    const i0 = idxArr[i] * 3, i1 = idxArr[i + 1] * 3, i2 = idxArr[i + 2] * 3;
+    const x0 = posArr[i0], y0 = posArr[i0 + 1], z0 = posArr[i0 + 2];
+    const x1 = posArr[i1], y1 = posArr[i1 + 1], z1 = posArr[i1 + 2];
+    const x2 = posArr[i2], y2 = posArr[i2 + 1], z2 = posArr[i2 + 2];
+    const v6 = x0 * (y1 * z2 - z1 * y2) - y0 * (x1 * z2 - z1 * x2) + z0 * (x1 * y2 - y1 * x2);
+    vol6 += v6;
+    cx += v6 * (x0 + x1 + x2);
+    cy += v6 * (y0 + y1 + y2);
+    cz += v6 * (z0 + z1 + z2);
+  }
+  const absV = Math.abs(vol6) / 6.0; // mm³
+  if (absV < 1e-3) {
+    let sx = 0, sy = 0, sz = 0, n = posArr.length / 3;
+    for (let k = 0; k < posArr.length; k += 3) { sx += posArr[k]; sy += posArr[k + 1]; sz += posArr[k + 2]; }
+    return { volMm3: 1.0, c: new THREE.Vector3(sx / n, sy / n, sz / n) };
+  }
+  return { volMm3: absV, c: new THREE.Vector3(cx / (4 * vol6), cy / (4 * vol6), cz / (4 * vol6)) };
+}
+
 function computeStabilityAnalysis(ov = {}) {
   const p = state.params, rv = state.rover, m = state.mass;
   const dAv = ov.dAv !== undefined ? ov.dAv : rv.dAv;
@@ -1114,18 +1152,37 @@ function computeStabilityAnalysis(ov = {}) {
   const pts = mgd3DDL(t1, t4, t3, p);
   const toR = (xL, yL) => ({ x: xO + dir * yL, y: yO + xL, z: zLat });
 
-  const pBase = { x: xO - dir * 15, y: rv.hRover + p.h0 * 0.65, z: zLat };
-  const pL1 = toR(0.5 * pts.A.x, 0.5 * pts.A.y);
-  const pL2 = toR(0.5 * (pts.A.x + pts.B.x), 0.5 * (pts.A.y + pts.B.y));
-  const pEff = toR(0.5 * (pts.B.x + pts.M.x), 0.5 * (pts.B.y + pts.M.y));
-  const pObj = toR(pts.M.x, pts.M.y);
+  // Répartition physique réelle des sous-ensembles du bras SolidWorks + 2× Dynamixel AX-12A
+  // Base SolidWorks (plaque + 2× supports + 2× NEMA17 720g + 2× fin de course) ≈ 0.98 kg
+  const wBase  = 0.98;
+  const wBras1 = 0.085 * (p.L1 / 250) + 0.045;       // Bras 1 + Pincement 1
+  const wManiv = 0.035 * (p.a  / 70)  + 0.045;       // Manivelle + Pincement 2
+  const wBiell = 0.072 * (p.L1 / 250);               // Bielle
+  const wBras2 = 0.088 * ((p.L2 + p.a) / 300);       // Bras 2 (queue -a + portée L2)
+  const wAx1   = 0.0546;                             // Dynamixel AX-12A #1 (poignet B)
+  const wAx2Gr = 0.0546 + 0.070;                     // Dynamixel AX-12A #2 + pince
+  const wArmRef = wBase + wBras1 + wManiv + wBiell + wBras2 + wAx1 + wAx2Gr;
+  const kArm = m.mArm / wArmRef;
+
+  const pBase  = { x: xO - dir * 18, y: rv.hRover + p.h0 * 0.72, z: zLat };
+  const pBras1 = toR(0.45 * pts.A.x, 0.45 * pts.A.y);
+  const pManiv = toR(0.42 * pts.I.x, 0.42 * pts.I.y);
+  const pBiell = toR(0.5 * (pts.I.x + pts.J.x), 0.5 * (pts.I.y + pts.J.y));
+  const fB2 = (p.L2 - p.a) / (2 * Math.max(1, p.L2));
+  const pBras2 = toR(pts.A.x + fB2 * (pts.B.x - pts.A.x), pts.A.y + fB2 * (pts.B.y - pts.A.y));
+  const pAx1   = toR(pts.B.x, pts.B.y);
+  const pAx2Gr = toR(pts.B.x + 0.52 * (pts.M.x - pts.B.x), pts.B.y + 0.52 * (pts.M.y - pts.B.y));
+  const pObj   = toR(pts.M.x, pts.M.y);
 
   const comps = [
-    { m: m.mRover,       x: m.xGr,   y: m.yGr,   z: 0 },
-    { m: m.mArm * 0.48,  x: pBase.x, y: pBase.y, z: pBase.z },
-    { m: m.mArm * 0.22,  x: pL1.x,   y: pL1.y,   z: pL1.z },
-    { m: m.mArm * 0.18,  x: pL2.x,   y: pL2.y,   z: pL2.z },
-    { m: m.mArm * 0.12,  x: pEff.x,  y: pEff.y,  z: pEff.z },
+    { m: m.mRover,       x: roverCadCoG.x, y: roverCadCoG.y, z: roverCadCoG.z },
+    { m: wBase  * kArm,  x: pBase.x,  y: pBase.y,  z: pBase.z },
+    { m: wBras1 * kArm,  x: pBras1.x, y: pBras1.y, z: pBras1.z },
+    { m: wManiv * kArm,  x: pManiv.x, y: pManiv.y, z: pManiv.z },
+    { m: wBiell * kArm,  x: pBiell.x, y: pBiell.y, z: pBiell.z },
+    { m: wBras2 * kArm,  x: pBras2.x, y: pBras2.y, z: pBras2.z },
+    { m: wAx1   * kArm,  x: pAx1.x,   y: pAx1.y,   z: pAx1.z },
+    { m: wAx2Gr * kArm,  x: pAx2Gr.x, y: pAx2Gr.y, z: pAx2Gr.z },
     { m: includeObj ? m.mObjG / 1000 : 0, x: pObj.x, y: pObj.y, z: pObj.z },
   ];
 
@@ -1237,16 +1294,17 @@ const MAT = {
   metalEdge: new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.40 }),
 };
 
+// Couleurs exactes extraites de Rover/Assemblage Rover.SLDASM (SolidWorks)
 const MAT_ROVER = {
-  plate: new THREE.MeshStandardMaterial({ color: 0xa7b4c8, roughness: 0.36, metalness: 0.55 }),
-  plateFront: new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.36, metalness: 0.50 }),
-  corniere: new THREE.MeshStandardMaterial({ color: 0x7a746e, roughness: 0.42, metalness: 0.58 }),
-  moyeu: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.72 }),
-  motor: new THREE.MeshStandardMaterial({ color: 0x47505e, roughness: 0.40, metalness: 0.65 }),
-  kp000: new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.34, metalness: 0.68 }),
-  wheel: new THREE.MeshStandardMaterial({ color: 0x2e3644, roughness: 0.48, metalness: 0.46 }),
-  fastener: new THREE.MeshStandardMaterial({ color: 0xc2beb8, roughness: 0.26, metalness: 0.82 }),
-  shaft: new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.22, metalness: 0.75, emissive: 0x083344, emissiveIntensity: 0.25 }),
+  plate: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.36, metalness: 0.45 }),
+  plateFront: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.36, metalness: 0.45 }),
+  corniere: new THREE.MeshStandardMaterial({ color: 0xa59e96, roughness: 0.40, metalness: 0.55 }),
+  moyeu: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.34, metalness: 0.52 }),
+  motor: new THREE.MeshStandardMaterial({ color: 0x484f59, roughness: 0.42, metalness: 0.55 }),
+  kp000: new THREE.MeshStandardMaterial({ color: 0xe5eaed, roughness: 0.32, metalness: 0.62 }),
+  wheel: new THREE.MeshStandardMaterial({ color: 0x4c4c4c, roughness: 0.52, metalness: 0.32 }),
+  fastener: new THREE.MeshStandardMaterial({ color: 0xc6c1bc, roughness: 0.28, metalness: 0.78 }),
+  shaft: new THREE.MeshStandardMaterial({ color: 0xcad1ee, roughness: 0.26, metalness: 0.72 }),
   battery: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.22 }),
   batteryWarn: new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, roughness: 0.42 }),
   platform: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6, metalness: 0.2 }),
@@ -1256,6 +1314,15 @@ const MAT_ROVER = {
   usCone: new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
   camCone: new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }),
   bumpBlock: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5, metalness: 0.1 }),
+};
+
+const MAT_AX12 = {
+  body: new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.46, metalness: 0.16 }),
+  horn: new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.38, metalness: 0.24 }),
+  bracket: new THREE.MeshStandardMaterial({ color: 0x3b4351, roughness: 0.42, metalness: 0.35 }),
+  socket: new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.5, metalness: 0.1 }),
+  led: new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.7, roughness: 0.3 }),
+  pad: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.05 }),
 };
 
 const container = document.getElementById("webgl-container");
@@ -1369,7 +1436,7 @@ function getOrBuildArticulatedRover() {
   );
 
   if (data) {
-    const partGeoms = {}, partEdges = {};
+    const partGeoms = {}, partEdges = {}, partMassProps = {};
     for (const [pid, p] of Object.entries(data.parts)) {
       const vB = decodeB64ToUint8(p.v), qV = new Uint16Array(vB.buffer, vB.byteOffset, vB.byteLength / 2);
       const pos = new Float32Array(p.nV * 3);
@@ -1384,6 +1451,7 @@ function getOrBuildArticulatedRover() {
       geom.setIndex(new THREE.BufferAttribute(idxA, 1));
       geom.computeVertexNormals();
       partGeoms[pid] = geom;
+      partMassProps[pid] = computeMeshVolumeAndCentroid(pos, idxA);
       if (["6","7","9","10","16"].includes(pid)) partEdges[pid] = new THREE.EdgesGeometry(geom, 28);
     }
 
@@ -1394,6 +1462,7 @@ function getOrBuildArticulatedRover() {
       14: MAT_ROVER.wheel, 15: MAT_ROVER.fastener, 16: MAT_ROVER.shaft,
     };
 
+    let totW = 0, totVolMm3 = 0, gx = 0, gy = 0, gz = 0;
     data.instances.forEach((inst, idx) => {
       const pid = String(inst.p), geom = partGeoms[pid];
       if (!geom) return;
@@ -1404,8 +1473,19 @@ function getOrBuildArticulatedRover() {
       const localMat = new THREE.Matrix4().set(
         m[0], m[3], m[6], m[9]*1000, m[1], m[4], m[7], m[10]*1000, m[2], m[5], m[8], m[11]*1000, 0, 0, 0, 1
       );
+      const worldMat = new THREE.Matrix4().multiplyMatrices(swToRover, localMat);
       mesh.matrixAutoUpdate = false;
-      mesh.matrix.copy(new THREE.Matrix4().multiplyMatrices(swToRover, localMat));
+      mesh.matrix.copy(worldMat);
+
+      // Accumulation physique & géométrique du centre de masse CAO
+      const mp = partMassProps[pid];
+      if (mp) {
+        const dens = ROVER_PART_DENSITY[inst.p] || 2700;
+        const w = mp.volMm3 * 1e-9 * dens; // kg réel de la pièce CAO
+        const cW = mp.c.clone().applyMatrix4(worldMat);
+        totW += w; totVolMm3 += mp.volMm3;
+        gx += w * cW.x; gy += w * cW.y; gz += w * cW.z;
+      }
 
       if (idx === 33) wheelPivots.FR.inner.add(mesh);
       else if (idx === 69) wheelPivots.FL.inner.add(mesh);
@@ -1415,6 +1495,14 @@ function getOrBuildArticulatedRover() {
       else if (idx <= 32) frontPivotOffset.add(mesh);
       else rearGroup.add(mesh);
     });
+
+    if (totW > 1e-6) {
+      roverCadCoG.x = gx / totW;
+      roverCadCoG.y = gy / totW;
+      roverCadCoG.z = gz / totW;
+      roverCadCoG.volCm3 = totVolMm3 / 1000.0;
+      roverCadCoG.ready = true;
+    }
   }
 
   root.add(rearGroup, shaftGroup, frontPivotGroup);
@@ -1457,18 +1545,80 @@ function createTargetCylinderMesh() {
   return g;
 }
 
+// Dynamixel AX-12A (32 × 50 × 40 mm réels, boîtier gris anthracite, palonnier HN07, LED, connecteurs 3-pin)
+function createDynamixelAX12A(scale = 0.78) {
+  const g = new THREE.Group();
+  const W = 32 * scale, L = 50 * scale, H = 40 * scale;
+  // Corps principal centré sur l'axe du palonnier (X=0, Y=0), boîtier vers -X
+  const body = addMeshWithEdges(g, new THREE.BoxGeometry(L, W, H), MAT_AX12.body);
+  body.position.set(-L * 0.24, 0, 0);
+  // Bossages latéraux + collerette axe de sortie
+  const boss = addMeshWithEdges(g, new THREE.CylinderGeometry(12.5 * scale, 12.5 * scale, H + 3, 20), MAT_AX12.body);
+  boss.rotation.x = Math.PI / 2;
+  // Connecteurs TTL 3-pin à l'arrière
+  const sock = addMeshWithEdges(g, new THREE.BoxGeometry(4, 10 * scale, 12 * scale), MAT_AX12.socket, null);
+  sock.position.set(-L * 0.74 - 1.5, 0, 0);
+  // LED d'état rouge sur l'arrière
+  const led = new THREE.Mesh(new THREE.BoxGeometry(2.5, 4.5 * scale, 4.5 * scale), MAT_AX12.led);
+  led.position.set(-L * 0.74 - 0.8, W * 0.28, 0);
+  g.add(led);
+  // Palonnier circulaire HN07-N101 (face avant +Z)
+  const hornGrp = new THREE.Group();
+  hornGrp.position.set(0, 0, H / 2 + 2.4);
+  const horn = addMeshWithEdges(hornGrp, new THREE.CylinderGeometry(11 * scale, 11 * scale, 3.6, 20), MAT_AX12.horn);
+  horn.rotation.x = Math.PI / 2;
+  const screw = new THREE.Mesh(new THREE.CylinderGeometry(2.4 * scale, 2.4 * scale, 4.4, 12), MAT.steel);
+  screw.rotation.x = Math.PI / 2;
+  hornGrp.add(screw);
+  g.add(hornGrp);
+  g.userData.horn = hornGrp;
+  return g;
+}
+
 function createWristAndEffectorGroup(L3) {
   const grp = new THREE.Group();
-  const servo = addMeshWithEdges(grp, new THREE.CylinderGeometry(11, 11, 16, 18), MAT.wristBody);
-  servo.rotation.x = Math.PI / 2;
+  // Étrier Bioloid F2 (fixé sur le palonnier du Dynamixel AX-12A #1 du poignet B)
+  const uBack = addMeshWithEdges(grp, new THREE.BoxGeometry(6, 22, 34), MAT_AX12.bracket);
+  uBack.position.set(16, 0, 0);
+  for (const s of [-1, 1]) {
+    const leg = addMeshWithEdges(grp, new THREE.BoxGeometry(22, 20, 3.2), MAT_AX12.bracket);
+    leg.position.set(6, 0, s * 17.5);
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 4.8, 12), MAT.steel);
+    bolt.rotation.x = Math.PI / 2; bolt.position.set(0, 0, s * 18.2);
+    grp.add(bolt);
+  }
+
   if (L3 > 2) {
-    const bodyLen = Math.max(8, L3 * 0.52), jawLen = L3 - bodyLen;
-    addMeshWithEdges(grp, new THREE.BoxGeometry(bodyLen, 14, 10), MAT.alu).position.set(bodyLen / 2, 0, 0);
-    addMeshWithEdges(grp, new THREE.BoxGeometry(8, 16, 48), MAT.wristBody).position.set(bodyLen, 0, 0);
-    const j1 = addMeshWithEdges(grp, new THREE.BoxGeometry(jawLen, 12, 4.5), MAT.gripper); j1.position.set(bodyLen + jawLen / 2, 0, 18);
-    const j2 = addMeshWithEdges(grp, new THREE.BoxGeometry(jawLen, 12, 4.5), MAT.gripper); j2.position.set(bodyLen + jawLen / 2, 0, -18);
-    grp.userData.jawLeft = j1; grp.userData.jawRight = j2;
-    const carried = createTargetCylinderMesh(); carried.position.set(L3, 0, 0); carried.visible = false; grp.add(carried);
+    // Dynamixel AX-12A #2 (commande d'ouverture/fermeture de la pince)
+    const gripServo = createDynamixelAX12A(0.68);
+    // Orienté avec son palonnier vers +Y pour entraîner les 2 mors parallèles en Z
+    gripServo.rotation.x = -Math.PI / 2;
+    const servoX = Math.min(34, Math.max(24, L3 * 0.48));
+    gripServo.position.set(servoX, 0, 0);
+    grp.add(gripServo);
+    grp.userData.gripServoHorn = gripServo.userData.horn;
+
+    // Rail de guidage parallèle de la pince
+    const railX = Math.max(servoX + 10, L3 * 0.56);
+    const jawLen = Math.max(18, L3 - railX + 10);
+    addMeshWithEdges(grp, new THREE.BoxGeometry(9, 14, 52), MAT_AX12.bracket).position.set(railX, 0, 0);
+
+    // Deux mors parallèles avec patins antidérapants pour cylindre Ø30 mm
+    const makeJaw = (side) => {
+      const jg = new THREE.Group();
+      addMeshWithEdges(jg, new THREE.BoxGeometry(jawLen, 13, 4.2), MAT.gripper).position.set(jawLen / 2, 0, side * 2.1);
+      addMeshWithEdges(jg, new THREE.BoxGeometry(jawLen * 0.62, 12, 2.6), MAT_AX12.pad, null).position.set(jawLen * 0.68, 0, -side * 0.8);
+      jg.position.set(railX + 3, 0, side * state.gripperHalfGap);
+      grp.add(jg);
+      return jg;
+    };
+    grp.userData.jawLeft = makeJaw(1);
+    grp.userData.jawRight = makeJaw(-1);
+
+    const carried = createTargetCylinderMesh();
+    carried.position.set(L3, 0, 0);
+    carried.visible = false;
+    grp.add(carried);
     grp.userData.carriedCylinder = carried;
   }
   return grp;
@@ -1527,37 +1677,118 @@ function buildLimitSwitch(xPos, zPos) {
 }
 
 let linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltI, boltJ, swFC1, swFC2;
+let usingSolidWorksArm = false;
+const swArmMatCache = {};
+
+function getSolidWorksArmMaterial(hex) {
+  const key = (hex || "#cad1ee").toLowerCase();
+  if (swArmMatCache[key]) return swArmMatCache[key];
+  const metallic = ["#e5ebed", "#e5eaed", "#cad1ee", "#c6c1bc", "#a59e96", "#999999", "#9696a1", "#ffcf80"].includes(key);
+  const mat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(key),
+    roughness: metallic ? 0.34 : 0.62,
+    metalness: metallic ? 0.58 : 0.08,
+  });
+  swArmMatCache[key] = mat;
+  return mat;
+}
+
+function buildSwSubmeshGroup(submeshes, opts = {}) {
+  const grp = new THREE.Group();
+  if (!submeshes) return grp;
+  for (const sm of submeshes) {
+    const vB = decodeB64ToUint8(sm.v), qV = new Uint16Array(vB.buffer, vB.byteOffset, vB.byteLength / 2);
+    const pos = new Float32Array(sm.nV * 3);
+    const sp0 = sm.span[0] / 65535, sp1 = sm.span[1] / 65535, sp2 = sm.span[2] / 65535;
+    for (let k = 0; k < sm.nV; k++) {
+      let vx = sm.min[0] + qV[3 * k] * sp0;
+      let vy = sm.min[1] + qV[3 * k + 1] * sp1;
+      let vz = sm.min[2] + qV[3 * k + 2] * sp2;
+      if (opts.scalePosX && vx > 0) vx *= opts.scalePosX;
+      if (opts.scaleNegX && vx < 0) vx *= opts.scaleNegX;
+      if (opts.shiftYAbove5 && vy > 5.2) vy += opts.shiftYAbove5;
+      pos[3 * k] = vx; pos[3 * k + 1] = vy; pos[3 * k + 2] = vz;
+    }
+    const iB = decodeB64ToUint8(sm.i);
+    const idxA = sm.u32 ? new Uint32Array(iB.buffer, iB.byteOffset, iB.byteLength / 4) : new Uint16Array(iB.buffer, iB.byteOffset, iB.byteLength / 2);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geom.setIndex(new THREE.BufferAttribute(idxA, 1));
+    geom.computeVertexNormals();
+    const mesh = new THREE.Mesh(geom, getSolidWorksArmMaterial(sm.c));
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    if (opts.addEdges && sm.nT < 2500) {
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), MAT.metalEdge));
+    }
+    grp.add(mesh);
+  }
+  return grp;
+}
 
 function rebuildMechanicalAssembly() {
   while (baseGroup.children.length) baseGroup.remove(baseGroup.children[0]);
   while (armGroup.children.length) armGroup.remove(armGroup.children[0]);
   const p = state.params;
-
-  addMeshWithEdges(baseGroup, new THREE.BoxGeometry(195, 7, 190), [
-    MAT.laserEdge, MAT.laserEdge, MAT.woodBase, MAT.woodBase, MAT.laserEdge, MAT.laserEdge
-  ], MAT.edgeLine).position.set(-22, 3.5, 0);
-  baseGroup.add(buildNema17Assembly(-58, -1, p.h0), buildNema17Assembly(58, 1, p.h0));
-  // Deux arbres moteurs indépendants (Moteur 1 -> Bras 1 à z=-8 ; Moteur 2 -> Manivelle à z=+16 ; centre ouvert !)
-  const shaftM1 = createMotorClampCoupler(-33, -11);
-  shaftM1.position.set(0, p.h0, 0);
-  const shaftM2 = createMotorClampCoupler(+33, +19);
-  shaftM2.position.set(0, p.h0, 0);
-  baseGroup.add(shaftM1, shaftM2);
+  const swArm = window.BRAS_SOLIDWORKS_DATA;
 
   updatePhysicalStopAngles();
-  swFC1 = buildLimitSwitch(state.fc1Roller.x - 19, -8);
-  swFC2 = buildLimitSwitch(state.fc2Roller.x - 19, 10);
-  baseGroup.add(swFC1, swFC2);
 
-  linkBras1 = createBras1WithTabMesh(p.L1, 25, 6.0, MAT.woodBras1);
-  linkBras2 = createWoodenLinkMesh(p.a, p.L2, 26, 6.0, MAT.woodBras2, [-p.a, 0, p.L2]);
-  linkBielle = createWoodenLinkMesh(0, p.L1, 23, 6.0, MAT.woodBielle, [0, p.L1]);
-  linkManiv = createWoodenLinkMesh(0, p.a, 24, 6.0, MAT.woodManiv, [0, p.a]);
-  wristEffector = createWristAndEffectorGroup(p.L3);
+  if (swArm && swArm.groups) {
+    usingSolidWorksArm = true;
+    const cad = swArm.cadDims;
+    const sL1 = p.L1 / cad.L1;
+    const sL2 = p.L2 / cad.L2;
+    const sA  = p.a  / cad.a;
+    const dh0 = p.h0 - cad.h0;
 
-  linkBras1.position.z = -8; linkBras2.position.z = 0; linkBielle.position.z = 8; linkManiv.position.z = 16; wristEffector.position.z = 0;
-  boltA = createHexBolt(13.5); boltJ = createHexBolt(13.5); boltI = createHexBolt(13.5);
-  armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
+    baseGroup.add(buildSwSubmeshGroup(swArm.groups.base, { shiftYAbove5: dh0, addEdges: true }));
+    swFC1 = null; swFC2 = null;
+
+    linkBras1 = new THREE.Group();
+    linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_hub, {}));
+    linkBras1.add(buildSwSubmeshGroup(swArm.groups.bras1_link, { scalePosX: sL1, addEdges: true }));
+
+    linkManiv = new THREE.Group();
+    linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_hub, {}));
+    linkManiv.add(buildSwSubmeshGroup(swArm.groups.maniv_link, { scalePosX: sA, addEdges: true }));
+
+    linkBielle = buildSwSubmeshGroup(swArm.groups.bielle_link, { scalePosX: sL1, addEdges: true });
+
+    linkBras2 = new THREE.Group();
+    linkBras2.add(buildSwSubmeshGroup(swArm.groups.bras2_link, { scalePosX: sL2, scaleNegX: sA, addEdges: true }));
+    // Dynamixel AX-12A #1 (poignet θ₃) fixé à l'extrémité de Bras 2 en B (plan médian z = -3.8 mm)
+    const wristServo = createDynamixelAX12A(0.76);
+    wristServo.position.set(p.L2, 0, -3.8);
+    linkBras2.add(wristServo);
+
+    wristEffector = createWristAndEffectorGroup(p.L3);
+    boltA = buildSwSubmeshGroup(swArm.groups.jointA, {});
+    boltI = buildSwSubmeshGroup(swArm.groups.jointI, {});
+    boltJ = buildSwSubmeshGroup(swArm.groups.jointJ, {});
+    armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
+  } else {
+    usingSolidWorksArm = false;
+    addMeshWithEdges(baseGroup, new THREE.BoxGeometry(195, 7, 190), [
+      MAT.laserEdge, MAT.laserEdge, MAT.woodBase, MAT.woodBase, MAT.laserEdge, MAT.laserEdge
+    ], MAT.edgeLine).position.set(-22, 3.5, 0);
+    baseGroup.add(buildNema17Assembly(-58, -1, p.h0), buildNema17Assembly(58, 1, p.h0));
+    const shaftM1 = createMotorClampCoupler(-33, -11); shaftM1.position.set(0, p.h0, 0);
+    const shaftM2 = createMotorClampCoupler(+33, +19); shaftM2.position.set(0, p.h0, 0);
+    baseGroup.add(shaftM1, shaftM2);
+
+    swFC1 = buildLimitSwitch(state.fc1Roller.x - 19, -8);
+    swFC2 = buildLimitSwitch(state.fc2Roller.x - 19, 10);
+    baseGroup.add(swFC1, swFC2);
+
+    linkBras1 = createBras1WithTabMesh(p.L1, 25, 6.0, MAT.woodBras1);
+    linkBras2 = createWoodenLinkMesh(p.a, p.L2, 26, 6.0, MAT.woodBras2, [-p.a, 0, p.L2]);
+    const wristServo = createDynamixelAX12A(0.76); wristServo.position.set(p.L2, 0, 0); linkBras2.add(wristServo);
+    linkBielle = createWoodenLinkMesh(0, p.L1, 23, 6.0, MAT.woodBielle, [0, p.L1]);
+    linkManiv = createWoodenLinkMesh(0, p.a, 24, 6.0, MAT.woodManiv, [0, p.a]);
+    wristEffector = createWristAndEffectorGroup(p.L3);
+    boltA = createHexBolt(13.5); boltJ = createHexBolt(13.5); boltI = createHexBolt(13.5);
+    armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
+  }
 
   rebuildCoordinateSystem();
   rebuildRoverAndCDC();
@@ -2192,6 +2423,10 @@ function updateTippingStudy() {
 
   const mb = document.getElementById("tip-mass-badge");
   if (mb) { mb.className = "badge " + (stab.massOk ? "badge-ok" : "badge-err"); mb.textContent = stab.massOk ? "≤ 12 KG" : "> 12 KG"; }
+  const rca = document.getElementById("rover-cog-auto");
+  if (rca) {
+    rca.innerHTML = `<span>CoG maquette (CAO)</span><b>X=${roverCadCoG.x.toFixed(1)} · Y=${roverCadCoG.y.toFixed(1)} mm</b>`;
+  }
 
   const setK = (id, txt, col) => { const e = document.getElementById(id); if (e) { e.textContent = txt; if (col) e.style.color = col; } };
   const kTxt = stab.kMin > 10 ? "> 10" : stab.kMin.toFixed(2);
@@ -2624,10 +2859,22 @@ function renderHistoryUI() {
 let lastPts = null, graspAnim = null;
 
 function setGripperJawHalfGap(h) {
+  state.gripperHalfGap = h;
   if (wristEffector && wristEffector.userData.jawLeft) {
     wristEffector.userData.jawLeft.position.z = h;
     wristEffector.userData.jawRight.position.z = -h;
+    if (wristEffector.userData.gripServoHorn) {
+      wristEffector.userData.gripServoHorn.rotation.z = (h - 18) * 0.08;
+    }
   }
+  const sl = document.getElementById("sl-grip"), nm = document.getElementById("num-grip");
+  if (sl) sl.value = Math.round(h);
+  if (nm) nm.value = Math.round(h);
+}
+
+function onGripperInput(val) {
+  const v = clamp(parseFloat(val) || 18, 10, 26);
+  setGripperJawHalfGap(v);
 }
 
 function updateArmPose3D() {
@@ -2639,17 +2886,28 @@ function updateArmPose3D() {
   const vB = new THREE.Vector3(pts.B.y, p.h0 + pts.B.x, 0);
   const vM = new THREE.Vector3(pts.M.y, p.h0 + pts.M.x, 0);
 
-  linkBras1.position.set(0, p.h0, -8); linkBras1.rotation.z = Math.PI / 2 - state.t1;
-  linkBras2.position.set(vA.x, vA.y, 0); linkBras2.rotation.z = state.t4;
-  linkBielle.position.set(vI.x, vI.y, 8); linkBielle.rotation.z = Math.PI / 2 - state.t1;
-  linkManiv.position.set(0, p.h0, 16); linkManiv.rotation.z = state.t4 + Math.PI;
-  wristEffector.position.set(vB.x, vB.y, 0); wristEffector.rotation.z = state.t4 - state.t3;
+  if (usingSolidWorksArm) {
+    linkBras1.position.set(0, p.h0, 0); linkBras1.rotation.z = Math.PI / 2 - state.t1;
+    linkBras2.position.set(vA.x, vA.y, 0); linkBras2.rotation.z = state.t4;
+    linkBielle.position.set(vI.x, vI.y, 0); linkBielle.rotation.z = Math.PI / 2 - state.t1;
+    linkManiv.position.set(0, p.h0, 0); linkManiv.rotation.z = state.t4 + Math.PI;
+    wristEffector.position.set(vB.x, vB.y, -3.8); wristEffector.rotation.z = state.t4 - state.t3;
+    boltA.position.set(vA.x, vA.y, 0); boltJ.position.set(vJ.x, vJ.y, 0); boltI.position.set(vI.x, vI.y, 0);
+  } else {
+    linkBras1.position.set(0, p.h0, -8); linkBras1.rotation.z = Math.PI / 2 - state.t1;
+    linkBras2.position.set(vA.x, vA.y, 0); linkBras2.rotation.z = state.t4;
+    linkBielle.position.set(vI.x, vI.y, 8); linkBielle.rotation.z = Math.PI / 2 - state.t1;
+    linkManiv.position.set(0, p.h0, 16); linkManiv.rotation.z = state.t4 + Math.PI;
+    wristEffector.position.set(vB.x, vB.y, 0); wristEffector.rotation.z = state.t4 - state.t3;
+    boltA.position.set(vA.x, vA.y, -4); boltJ.position.set(vJ.x, vJ.y, 4); boltI.position.set(vI.x, vI.y, 12);
+  }
 
-  boltA.position.set(vA.x, vA.y, -4); boltJ.position.set(vJ.x, vJ.y, 4); boltI.position.set(vI.x, vI.y, 12);
-  swFC1.userData.bodyMesh.material = state.fc1Active ? MAT.swTrig : MAT.swIdle;
-  swFC2.userData.bodyMesh.material = state.fc2Active ? MAT.swTrig : MAT.swIdle;
-  swFC1.userData.leverPivot.rotation.z = state.fc1Active ? -0.02 : 0.14;
-  swFC2.userData.leverPivot.rotation.z = state.fc2Active ? -0.02 : 0.14;
+  if (swFC1 && swFC2) {
+    swFC1.userData.bodyMesh.material = state.fc1Active ? MAT.swTrig : MAT.swIdle;
+    swFC2.userData.bodyMesh.material = state.fc2Active ? MAT.swTrig : MAT.swIdle;
+    swFC1.userData.leverPivot.rotation.z = state.fc1Active ? -0.02 : 0.14;
+    swFC2.userData.leverPivot.rotation.z = state.fc2Active ? -0.02 : 0.14;
+  }
 
   const zP = -28;
   projLineX.geometry.setFromPoints([new THREE.Vector3(vM.x, vM.y, zP), new THREE.Vector3(0, vM.y, zP)]); projLineX.computeLineDistances();
@@ -2867,7 +3125,7 @@ function simulateGraspObject() {
 }
 
 function syncMassInputsUI() {
-  for (const [k, v] of [["mrover",state.mass.mRover],["marm",state.mass.mArm],["mobj",state.mass.mObjG],["xgr",state.mass.xGr],["slope",state.mass.slopePct],["brake",state.mass.brakeAcc]]) {
+  for (const [k, v] of [["mrover",state.mass.mRover],["marm",state.mass.mArm],["mobj",state.mass.mObjG],["slope",state.mass.slopePct],["brake",state.mass.brakeAcc]]) {
     const sl = document.getElementById("sl-" + k), nm = document.getElementById("num-" + k);
     if (sl) sl.value = v; if (nm) nm.value = v;
   }

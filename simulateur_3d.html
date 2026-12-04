@@ -626,24 +626,15 @@
 
           <div class="ctrl"><label>Maquette (kg)</label><input type="range" id="sl-mrover" min="1.5" max="11.0" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"><input type="number" id="num-mrover" step="0.1" value="6.9" oninput="onMassInput('mRover', this.value)"></div>
           <div class="ctrl"><label>Bras (kg)</label><input type="range" id="sl-marm" min="0.3" max="5.0" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"><input type="number" id="num-marm" step="0.1" value="1.8" oninput="onMassInput('mArm', this.value)"></div>
-          <div class="ctrl"><label>Objet (g)</label><input type="range" id="sl-mobj" min="0" max="500" step="10" value="100" oninput="onMassInput('mObjG', this.value)"><input type="number" id="num-mobj" step="10" value="100" oninput="onMassInput('mObjG', this.value)"></div>
-
-          <div class="chips" style="margin-bottom:4px;">
-            <button class="chip" onclick="onMassInput('mObjG', 0)">0 g</button>
-            <button class="chip" onclick="onMassInput('mObjG', 50)">50 g nom.</button>
-            <button class="chip" onclick="onMassInput('mObjG', 100)">100 g max</button>
-            <button class="chip" onclick="onMassInput('mObjG', 300)">300 g</button>
-          </div>
 
           <div class="mass-bar">
             <div class="mass-head">
               <span>Total</span>
-              <span id="mass-total-txt" style="font-family:var(--mono);">8.80 / 12.00 kg</span>
+              <span id="mass-total-txt" style="font-family:var(--mono);">8.70 / 12.00 kg</span>
             </div>
             <div class="mass-track">
               <div id="mseg-rover" style="background:#475569;"></div>
               <div id="mseg-arm"   style="background:#d97706;"></div>
-              <div id="mseg-obj"   style="background:#06b6d4;"></div>
             </div>
           </div>
           <div id="rover-cog-auto" class="sync-strip" style="margin-top:8px; margin-bottom:0;"></div>
@@ -659,14 +650,14 @@
             <button id="btn-priority-rear" class="active" onclick="setTippingPriority(-1)">Priorité : bras arrière</button>
             <button id="btn-priority-front" onclick="setTippingPriority(1)">Priorité : bras avant</button>
           </div>
-          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="-30" max="340" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="166" max="266" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" min="166" max="266" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
           <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Couple frein / roue (N·m)</label><input type="range" id="sl-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"><input type="number" id="num-brake" min="0" max="2.0" step="0.05" value="0.0" oninput="onMassInput('brakeTorqueNm', this.value)"></div>
           <div class="ctrl"><label>Adhérence pneus μ</label><input type="range" id="sl-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"><input type="number" id="num-friction" min="0.2" max="0.9" step="0.05" value="0.6" oninput="onMassInput('frictionMu', this.value)"></div>
           <div class="ctrl"><label>Durée mouvement (s)</label><input type="range" id="sl-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"><input type="number" id="num-move-duration" min="0.5" max="5" step="0.1" value="2.0" oninput="onMassInput('moveDuration', this.value)"></div>
 
           <div class="chips">
-            <button class="chip" onclick="applyTippingScenario('deployed')">Déployé 200mm</button>
+            <button class="chip" onclick="applyTippingScenario('flat')">Plat 0%</button>
             <button class="chip" onclick="applyTippingScenario('ramp_up')">Rampe +15%</button>
             <button class="chip" onclick="applyTippingScenario('ramp_down')">Descente −15%</button>
           </div>
@@ -1016,8 +1007,9 @@ function getArmFoldedAngles(pOverride = null, dAvOverride = null, dirOverride = 
       for (const d3 of [-110, -95, -80, -65]) {
         const t1 = rad(d1), t4 = rad(d4), t3 = rad(d3);
         const pts = mgd3DDL(t1, t4, t3, p);
-        // Garde poignet B et effecteur M devant les moteurs/Bras 1 et au-dessus de la base bois
-        if (pts.B.y < 55 || pts.M.y < 55 || pts.B.x < -15 || pts.M.x < -15) continue;
+        // Garde poignet B, Dynamixel AX-12A et pince M strictement sans interférence avec moteurs, Bras 1 et base
+        if (pts.B.y < 65 || pts.M.y < 65 || pts.B.x < 12 || pts.M.x < 12) continue;
+        if (!checkPosePhysicalConstraints(t1, t4, t3, p, dAv, state.rover.hRover, true).ok) continue;
         const ys = [yO, yO + pts.A.x, yO + pts.B.x, yO + pts.M.x];
         const xs = [xO, xO + dir * pts.A.y, xO + dir * pts.B.y, xO + dir * pts.M.y];
         const maxY = Math.max(...ys), maxX = Math.max(...xs), minX = Math.min(...xs);
@@ -2020,7 +2012,7 @@ function rebuildRoverAndCDC() {
 function syncRoverMountPosition() {
   const rv = state.rover, isMounted = state.appMode !== "simulation";
   roverBodyGroup.visible = isMounted;
-  cdcGroup.visible = (state.appMode === "prediction" || state.appMode === "tipping" || state.appMode === "history");
+  cdcGroup.visible = (state.appMode === "prediction");
   tippingOverlayGroup.visible = isMounted && state.ui.showCoG;
   benchBumpGroup.visible = (state.appMode === "mission" && state.suspension.benchMode !== "off" && state.suspension.bumpH > 0);
   if (isMounted) {
@@ -2598,7 +2590,7 @@ function previewFoldedArmOnRover() {
 }
 
 function updateTippingStudy() {
-  const stab = computeStabilityAnalysis();
+  const stab = computeStabilityAnalysis({ includeObj: false });
   const dynamic = computeDynamicTippingStudy();
   state.lastStability = stab;
   state.lastDynamicStability = dynamic;
@@ -2810,17 +2802,15 @@ function launchMissionFromCurrentStudy() {
 }
 
 function applyTippingScenario(kind) {
-  if (kind === "deployed") {
-    state.mass.slopePct = 0; state.mass.brakeTorqueNm = 0; state.mass.mObjG = 100; syncMassInputsUI();
-    const res = mgi3DDL(40 - (state.rover.hRover + state.params.h0), state.rover.dAv + 200, rad(90), state.params, "coude_haut");
-    if (res.ok) { state.t1 = res.t1; state.t4 = res.t4; state.t3 = res.t3; }
+  tippingMotionAnim = null;
+  if (kind === "flat" || kind === "deployed") {
+    state.mass.slopePct = 0; state.mass.brakeTorqueNm = 0.6; syncMassInputsUI();
   } else if (kind === "ramp_up") {
-    state.mass.slopePct = 15; state.mass.brakeTorqueNm = 0; syncMassInputsUI();
-    const f = getArmFoldedAngles(); state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3;
+    state.mass.slopePct = 15; state.mass.brakeTorqueNm = 0.5; syncMassInputsUI();
   } else {
-    state.mass.slopePct = -15; state.mass.brakeTorqueNm = 0.25; syncMassInputsUI();
-    const f = getArmFoldedAngles(); state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3;
+    state.mass.slopePct = -15; state.mass.brakeTorqueNm = 0.8; syncMassInputsUI();
   }
+  const f = getArmFoldedAngles(); state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3;
   updateUI(); updateTippingStudy();
 }
 
@@ -2921,7 +2911,7 @@ function persistHistory() {
 }
 
 function buildCurrentStudySnapshot(label) {
-  const stab = computeStabilityAnalysis();
+  const stab = computeStabilityAnalysis({ includeObj: false });
   const dynamic = computeDynamicTippingStudy();
   const wc = evaluateWorstCaseStabilityAtDav(state.rover.dAv);
   const ev = evaluateCDC(state.params, state.rover.dAv, state.rover.hRover, state.target.phi || rad(90));
@@ -3270,7 +3260,7 @@ function setAppMode(mode) {
     updateUI();
   }
   else if (mode === "prediction") { recomputePredictionWorkspace(); updateTippingStudy(); camera.position.set(-280, 350, 680); controls.target.set(80, 140, 0); controls.update(); }
-  else if (mode === "tipping") { applyTippingScenario("deployed"); camera.position.set(-220, 330, 740); controls.target.set(20, 130, 0); controls.update(); }
+  else if (mode === "tipping") { applyTippingScenario("ramp_up"); camera.position.set(-220, 330, 740); controls.target.set(20, 130, 0); controls.update(); }
   else if (mode === "mission") { syncMissionArenaTarget(); updateMissionSyncStrip(); resetMission(); camera.position.set(-540, 540, 860); controls.target.set(160, 110, 0); controls.update(); }
   else if (mode === "history") { renderHistoryUI(); updateTippingStudy(); }
   updateArmPose3D();
@@ -3320,22 +3310,41 @@ function onTargetInput(axis, val) {
   updateUI();
 }
 
+function syncDavRangeForDirection(dir) {
+  const minD = dir === 1 ? 166 : 70;
+  const maxD = dir === 1 ? 266 : 258;
+  state.rover.dAv = clamp(state.rover.dAv, minD, maxD);
+  for (const id of ["sl-tip-dav", "num-tip-dav"]) {
+    const e = document.getElementById(id);
+    if (e) { e.min = minD; e.max = maxD; e.value = state.rover.dAv; }
+  }
+  for (const id of ["sl-dav", "num-dav"]) {
+    const e = document.getElementById(id); if (e) e.value = state.rover.dAv;
+  }
+}
+
 function setArmDirection(dir) {
   state.rover.dir = dir;
   document.getElementById("btn-dir-fwd").classList.toggle("active", dir === 1);
   document.getElementById("btn-dir-rev").classList.toggle("active", dir === -1);
+  syncDavRangeForDirection(dir);
+  if (state.appMode === "tipping") {
+    const f = getArmFoldedAngles(); state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3;
+  }
   rebuildRoverAndCDC(); recomputePredictionWorkspace(); updateTippingStudy(); updateUI();
 }
 
 function onRoverMountInput(which, val) {
   const v = parseFloat(val); if (Number.isNaN(v)) return;
   if (which === "dav") {
-    state.rover.dAv = v;
-    for (const id of ["sl-dav", "num-dav", "sl-tip-dav", "num-tip-dav"]) { const e = document.getElementById(id); if (e) e.value = v; }
-    // En étude de basculement sur sol plan, garder le bras déployé au max (D=200) pour observer le basculement réel !
-    if (state.appMode === "tipping" && state.mass.slopePct === 0) {
-      const res = mgi3DDL(40 - (state.rover.hRover + state.params.h0), v + 200, rad(90), state.params, "coude_haut");
-      if (res.ok) { state.t1 = res.t1; state.t4 = res.t4; state.t3 = res.t3; }
+    const minD = state.rover.dir === 1 ? 166 : 70;
+    const maxD = state.rover.dir === 1 ? 266 : 258;
+    const vc = state.appMode === "tipping" ? clamp(v, minD, maxD) : v;
+    state.rover.dAv = vc;
+    for (const id of ["sl-dav", "num-dav", "sl-tip-dav", "num-tip-dav"]) { const e = document.getElementById(id); if (e) e.value = vc; }
+    // En étude de basculement, le bras reste toujours replié sans interférence
+    if (state.appMode === "tipping") {
+      const f = getArmFoldedAngles(); state.t1 = f.t1; state.t4 = f.t4; state.t3 = f.t3;
     }
   }
   rebuildRoverAndCDC(); recomputePredictionWorkspace(); updateTippingStudy(); updateUI();

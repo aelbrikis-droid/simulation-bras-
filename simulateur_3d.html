@@ -651,8 +651,8 @@
             <button id="btn-dir-fwd" class="active" onclick="setArmDirection(1)">Avant (+X)</button>
             <button id="btn-dir-rev" onclick="setArmDirection(-1)">Arrière (−X)</button>
           </div>
-          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="35" max="360" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
-          <div class="ctrl"><label>Latéral z<sub>lat</sub> (mm)</label><input type="range" id="sl-zlat" min="-70" max="70" step="2" value="0" oninput="onRoverMountInput('zlat', this.value)"><input type="number" id="num-zlat" step="2" value="0" oninput="onRoverMountInput('zlat', this.value)"></div>
+          <div class="ctrl"><label>Bras d<sub>av</sub> (mm)</label><input type="range" id="sl-tip-dav" min="-30" max="340" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"><input type="number" id="num-tip-dav" step="2" value="175" oninput="onRoverMountInput('dav', this.value)"></div>
+          <div class="ctrl"><label>CoG maquette x<sub>G</sub></label><input type="range" id="sl-xgr" min="-160" max="80" step="5" value="-55" oninput="onMassInput('xGr', this.value)"><input type="number" id="num-xgr" step="5" value="-55" oninput="onMassInput('xGr', this.value)"></div>
           <div class="ctrl"><label>Pente (%)</label><input type="range" id="sl-slope" min="-20" max="25" step="1" value="0" oninput="onMassInput('slopePct', this.value)"><input type="number" id="num-slope" step="1" value="0" oninput="onMassInput('slopePct', this.value)"></div>
           <div class="ctrl"><label>Freinage (m/s²)</label><input type="range" id="sl-brake" min="-2.0" max="3.0" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"><input type="number" id="num-brake" step="0.1" value="0.0" oninput="onMassInput('brakeAcc', this.value)"></div>
 
@@ -788,19 +788,18 @@
       </div>
 
       <!-- DIMENSIONS DU BRAS -->
-      <details class="dims-sec" open>
-        <summary>
-          <span>Dimensions bras (mm)</span>
-          <span id="dims-summary" style="font-family:var(--mono); font-weight:500;">185 · 265 · 65 ▾</span>
-        </summary>
-        <div class="field-grid">
+      <section class="sec" style="background:var(--subtle);">
+        <div class="sec-head" style="margin-bottom:8px;">
+          <span class="sec-title">Dimensions du bras (mm)</span>
+        </div>
+        <div class="field-grid" style="margin-top:0;">
           <div class="field-item"><span>L<sub>1</sub></span><input type="number" id="p-L1" value="185" min="80" max="500" onchange="onParamChange()"></div>
           <div class="field-item"><span>L<sub>2</sub></span><input type="number" id="p-L2" value="265" min="80" max="500" onchange="onParamChange()"></div>
           <div class="field-item"><span>L<sub>3</sub></span><input type="number" id="p-L3" value="65" min="0" max="250" onchange="onParamChange()"></div>
           <div class="field-item"><span>a</span><input type="number" id="p-a" value="55" min="25" max="140" onchange="onParamChange()"></div>
           <div class="field-item"><span>h<sub>0</sub></span><input type="number" id="p-h0" value="57" min="35" max="180" onchange="onParamChange()"></div>
         </div>
-      </details>
+      </section>
 
     </aside>
   </div>
@@ -956,27 +955,35 @@ function getArmFoldedAngles(pOverride = null, dAvOverride = null) {
   const t1Lo = Math.ceil(p.t1Min + 2.5);
 
   let best = null;
-  for (let d1 = t1Lo; d1 <= Math.min(18, t1Lo + 28); d1 += 3) {
-    for (let d4 = -68; d4 <= Math.floor(p.t4Max - 3); d4 += 4) {
-      const t1 = rad(d1), t4 = rad(d4), t3 = rad(115);
-      const pts = mgd3DDL(t1, t4, t3, p);
-      const ys = [yO, yO + pts.A.x, yO + pts.B.x, yO + pts.M.x];
-      const xs = [xO, xO + state.rover.dir * pts.A.y, xO + state.rover.dir * pts.B.y, xO + state.rover.dir * pts.M.y];
-      const minY = Math.min(...ys), maxY = Math.max(...ys);
-      const maxX = Math.max(...xs), minX = Math.min(...xs);
-      if (minY < 138 || maxY > 480) continue;
-      const overshoot = Math.max(0, maxX - ROVER_GEO.frontX) + Math.max(0, ROVER_GEO.rearX - minX);
-      const score = overshoot * 20 + maxX + 0.25 * maxY;
-      if (!best || score < best.score) best = { score, t1, t4, t3, maxX, maxY };
+  for (let d1 = t1Lo; d1 <= Math.min(18, t1Lo + 28); d1 += 2) {
+    for (let d4 = -62; d4 <= Math.floor(p.t4Max - 3); d4 += 2) {
+      if (Math.abs(d1 + d4) > 65) continue; // Anti-écrasement du parallélogramme
+      for (const d3 of [-110, -95, -80, -65]) {
+        const t1 = rad(d1), t4 = rad(d4), t3 = rad(d3);
+        const pts = mgd3DDL(t1, t4, t3, p);
+        // Garde poignet B et effecteur M devant les moteurs/Bras 1 et au-dessus de la base bois
+        if (pts.B.y < 55 || pts.M.y < 55 || pts.B.x < -15 || pts.M.x < -15) continue;
+        const ys = [yO, yO + pts.A.x, yO + pts.B.x, yO + pts.M.x];
+        const xs = [xO, xO + state.rover.dir * pts.A.y, xO + state.rover.dir * pts.B.y, xO + state.rover.dir * pts.M.y];
+        const maxY = Math.max(...ys), maxX = Math.max(...xs), minX = Math.min(...xs);
+        if (maxY > 480) continue;
+        const overshoot = Math.max(0, maxX - ROVER_GEO.frontX) + Math.max(0, ROVER_GEO.rearX - minX);
+        const score = overshoot * 25 + maxX + 0.25 * maxY;
+        if (!best || score < best.score) best = { score, t1, t4, t3 };
+      }
     }
   }
-  return best ? { t1: best.t1, t4: best.t4, t3: best.t3 } : { t1: rad(-18), t4: rad(-46), t3: rad(115) };
+  return best ? { t1: best.t1, t4: best.t4, t3: best.t3 } : { t1: rad(-18), t4: rad(-46), t3: rad(-110) };
 }
 
 function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
   const d1 = deg(t1), d4 = deg(t4), d3 = deg(t3);
   if (d1 < p.t1Min - 0.15) return { ok: false, code: "FC1", msg: `Butée FC1 (θ₁=${d1.toFixed(1)}°)` };
   if (d4 > p.t4Max + 0.15) return { ok: false, code: "FC2", msg: `Butée FC2 (θ₄=${d4.toFixed(1)}°)` };
+  // Limite anti-écrasement du parallélogramme : angle interne γ = 90° - (θ₁ + θ₄) ∈ [22°, 158°]
+  if (Math.abs(d1 + d4) > 68.0) {
+    return { ok: false, code: "PARALLELOGRAMME", msg: `Limite parallélogramme (|θ₁+θ₄|=${Math.abs(d1 + d4).toFixed(1)}° > 68°)` };
+  }
   const pts = mgd3DDL(t1, t4, t3, p);
   const xChassis = -p.h0;
   if (d1 > p.t1Max + 0.15 || pts.A.x < xChassis + 15) return { ok: false, code: "BASE", msg: "Collision base" };
@@ -1005,10 +1012,14 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
 function applyLimitSwitchConstraint(t1, t4, t3) {
   const p = state.params;
   const t1Lim = rad(p.t1Min), t1Max = rad(p.t1Max), t4Lim = rad(p.t4Max), t3Lim = rad(p.t3Max);
+  const paraLim = rad(68.0);
   let fc1 = t1 <= t1Lim + 1e-3, fc2 = t4 >= t4Lim - 1e-3, chassisHit = false;
   if (t1 < t1Lim) { t1 = t1Lim; fc1 = true; }
   if (t4 > t4Lim) { t4 = t4Lim; fc2 = true; }
   if (t1 > t1Max) { t1 = t1Max; chassisHit = true; }
+  // Blocage anti-écrasement du parallélogramme (|θ₁ + θ₄| ≤ 68°)
+  if (t1 + t4 > paraLim) { t4 = paraLim - t1; chassisHit = true; }
+  if (t1 + t4 < -paraLim) { t4 = -paraLim - t1; chassisHit = true; }
   t3 = clamp(t3, -t3Lim, t3Lim);
 
   const withRover = state.appMode !== "simulation";
@@ -1019,8 +1030,8 @@ function applyLimitSwitchConstraint(t1, t4, t3) {
       for (let i = 0; i < 45; i++) {
         const c = checkPosePhysicalConstraints(t1, t4, t3, p, state.rover.dAv, state.rover.hRover, withRover);
         if (c.ok || (c.code !== "CHASSIS" && c.code !== "BASE" && c.code !== "SOL")) break;
-        if (t4 < t4Lim - 0.02) t4 += 0.025;
-        else if (t1 > t1Lim + 0.02) t1 -= 0.025;
+        if (t4 < t4Lim - 0.02 && (t1 + t4 + 0.025) <= paraLim) t4 += 0.025;
+        else if (t1 > t1Lim + 0.02 && (t1 - 0.025 + t4) >= -paraLim) t1 -= 0.025;
         else if (Math.abs(t3) > 0.05) t3 *= 0.88;
         else break;
       }
@@ -1318,8 +1329,7 @@ roverTippingGroup.add(roverBodyGroup, armMountGroup, tippingOverlayGroup);
 roverWorldGroup.add(roverTippingGroup, cdcGroup);
 scene.add(roverWorldGroup, benchBumpGroup);
 
-let articulatedRover = null;
-let usConeMesh = null, camConeMesh = null, pivotAxisVisual = null, benchBumpMesh = null;
+let articulatedRover = null, benchBumpMesh = null;
 
 function decodeB64ToUint8(b64) {
   const bin = atob(b64), bytes = new Uint8Array(bin.length);
@@ -1407,32 +1417,6 @@ function getOrBuildArticulatedRover() {
     });
   }
 
-  pivotAxisVisual = new THREE.Group();
-  const axisRod = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 235, 16), new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.78 }));
-  axisRod.rotation.z = Math.PI / 2; axisRod.position.set(126, ROVER_GEO.pivotAxisY, ROVER_GEO.pivotAxisZ);
-  pivotAxisVisual.add(axisRod);
-  for (const ax of [56, 198]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(13, 1.4, 10, 24), new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.85 }));
-    ring.rotation.y = Math.PI / 2; ring.position.set(ax, ROVER_GEO.pivotAxisY, ROVER_GEO.pivotAxisZ);
-    pivotAxisVisual.add(ring);
-  }
-  shaftGroup.add(pivotAxisVisual);
-
-  addMeshWithEdges(frontPivotOffset, new THREE.BoxGeometry(10, 20, 44), MAT_ROVER.sensorBody).position.set(ROVER_GEO.frontX + 2, ROVER_GEO.hRover - 12, 0);
-  for (const dz of [-12, 12]) {
-    const eye = addMeshWithEdges(frontPivotOffset, new THREE.CylinderGeometry(6, 6, 8, 12), MAT.steel);
-    eye.rotation.z = Math.PI / 2; eye.position.set(ROVER_GEO.frontX + 8, ROVER_GEO.hRover - 12, dz);
-  }
-  const coneGeo = new THREE.ConeGeometry(130, 520, 24, 1, true); coneGeo.rotateZ(Math.PI / 2); coneGeo.translate(260, 0, 0);
-  usConeMesh = new THREE.Mesh(coneGeo, MAT_ROVER.usCone);
-  usConeMesh.position.set(ROVER_GEO.frontX + 10, ROVER_GEO.hRover - 12, 0); usConeMesh.visible = false;
-  frontPivotOffset.add(usConeMesh);
-
-  const camGeo = new THREE.ConeGeometry(75, 240, 20, 1, true); camGeo.rotateZ(Math.PI / 2); camGeo.translate(120, 0, 0);
-  camConeMesh = new THREE.Mesh(camGeo, MAT_ROVER.camCone);
-  camConeMesh.position.set(ROVER_GEO.frontX, ROVER_GEO.hRover + 65, 0); camConeMesh.rotation.z = -0.32; camConeMesh.visible = false;
-  rearGroup.add(camConeMesh);
-
   root.add(rearGroup, shaftGroup, frontPivotGroup);
   articulatedRover = { root, rearGroup, shaftGroup, frontPivotGroup, frontPivotOffset, wheelPivots };
   return articulatedRover;
@@ -1484,7 +1468,6 @@ function createWristAndEffectorGroup(L3) {
     const j1 = addMeshWithEdges(grp, new THREE.BoxGeometry(jawLen, 12, 4.5), MAT.gripper); j1.position.set(bodyLen + jawLen / 2, 0, 18);
     const j2 = addMeshWithEdges(grp, new THREE.BoxGeometry(jawLen, 12, 4.5), MAT.gripper); j2.position.set(bodyLen + jawLen / 2, 0, -18);
     grp.userData.jawLeft = j1; grp.userData.jawRight = j2;
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(4.0, 16, 16), MAT.gripperTip); tip.position.set(L3, 0, 0); grp.add(tip);
     const carried = createTargetCylinderMesh(); carried.position.set(L3, 0, 0); carried.visible = false; grp.add(carried);
     grp.userData.carriedCylinder = carried;
   }
@@ -1512,8 +1495,20 @@ function buildNema17Assembly(zCenter, sideSign, h0) {
   addMeshWithEdges(grp, fGeo, MAT.alu).position.set(0, h0, zCenter + sideSign * 19.5);
   addMeshWithEdges(grp, new THREE.BoxGeometry(40.5, 40.5, 30), MAT.stator).position.set(0, h0, zCenter);
   addMeshWithEdges(grp, fGeo, MAT.alu).position.set(0, h0, zCenter - sideSign * 19.5);
-  const hub = addMeshWithEdges(grp, new THREE.CylinderGeometry(11.5, 11.5, 11, 12), MAT.alu);
-  hub.rotation.x = Math.PI / 2; hub.position.set(0, h0, zCenter - sideSign * 31.5);
+  // Bossage face avant moteur (sans arbre continu couplé entre les deux moteurs)
+  const boss = addMeshWithEdges(grp, new THREE.CylinderGeometry(11, 11, 3, 16), MAT.alu);
+  boss.rotation.x = Math.PI / 2; boss.position.set(0, h0, zCenter - sideSign * 25.5);
+  return grp;
+}
+
+function createMotorClampCoupler(zStart, zEnd) {
+  const grp = new THREE.Group();
+  const len = Math.abs(zEnd - zStart);
+  const zMid = 0.5 * (zStart + zEnd);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, len, 14), MAT.steel);
+  shaft.rotation.x = Math.PI / 2; shaft.position.z = zMid; grp.add(shaft);
+  const clampZ = zEnd + (zStart < zEnd ? -6.5 : 6.5);
+  addMeshWithEdges(grp, new THREE.BoxGeometry(16, 22, 10), MAT.alu).position.set(0, 0, clampZ);
   return grp;
 }
 
@@ -1542,8 +1537,12 @@ function rebuildMechanicalAssembly() {
     MAT.laserEdge, MAT.laserEdge, MAT.woodBase, MAT.woodBase, MAT.laserEdge, MAT.laserEdge
   ], MAT.edgeLine).position.set(-22, 3.5, 0);
   baseGroup.add(buildNema17Assembly(-58, -1, p.h0), buildNema17Assembly(58, 1, p.h0));
-  const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 64, 16), MAT.steel);
-  mainShaft.rotation.x = Math.PI / 2; mainShaft.position.set(0, p.h0, 0); baseGroup.add(mainShaft);
+  // Deux arbres moteurs indépendants (Moteur 1 -> Bras 1 à z=-8 ; Moteur 2 -> Manivelle à z=+16 ; centre ouvert !)
+  const shaftM1 = createMotorClampCoupler(-33, -11);
+  shaftM1.position.set(0, p.h0, 0);
+  const shaftM2 = createMotorClampCoupler(+33, +19);
+  shaftM2.position.set(0, p.h0, 0);
+  baseGroup.add(shaftM1, shaftM2);
 
   updatePhysicalStopAngles();
   swFC1 = buildLimitSwitch(state.fc1Roller.x - 19, -8);
@@ -1559,9 +1558,6 @@ function rebuildMechanicalAssembly() {
   linkBras1.position.z = -8; linkBras2.position.z = 0; linkBielle.position.z = 8; linkManiv.position.z = 16; wristEffector.position.z = 0;
   boltA = createHexBolt(13.5); boltJ = createHexBolt(13.5); boltI = createHexBolt(13.5);
   armGroup.add(linkBras1, linkBras2, linkBielle, linkManiv, wristEffector, boltA, boltJ, boltI);
-
-  const sumEl = document.getElementById("dims-summary");
-  if (sumEl) sumEl.textContent = `${p.L1} · ${p.L2} · ${p.L3} ▾`;
 
   rebuildCoordinateSystem();
   rebuildRoverAndCDC();
@@ -1599,7 +1595,6 @@ function syncRoverMountPosition() {
   cdcGroup.visible = (state.appMode === "prediction" || state.appMode === "tipping" || state.appMode === "history");
   tippingOverlayGroup.visible = isMounted && state.ui.showCoG;
   benchBumpGroup.visible = (state.appMode === "mission" && state.suspension.benchMode !== "off" && state.suspension.bumpH > 0);
-  if (pivotAxisVisual) pivotAxisVisual.visible = (state.appMode === "mission" || state.appMode === "tipping");
   if (isMounted) {
     const edgeX = rv.dir === 1 ? ROVER_GEO.frontX : ROVER_GEO.rearX;
     armMountGroup.position.set(edgeX - rv.dir * rv.dAv, rv.hRover, rv.zLat);
@@ -1681,9 +1676,6 @@ function rebuildTippingOverlay3D(stab) {
   tippingOverlayGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(xAr, 3.2, -hw), new THREE.Vector3(xAv, 3.2, 0), new THREE.Vector3(xAr, 3.2, +hw), new THREE.Vector3(xAr, 3.2, -hw),
   ]), new THREE.LineBasicMaterial({ color: col })));
-
-  const cogS = new THREE.Mesh(new THREE.SphereGeometry(11, 16, 16), new THREE.MeshStandardMaterial({ color: stab.stable ? 0xf59e0b : 0xdc2626, roughness: 0.3 }));
-  cogS.position.set(stab.cog.x, stab.cog.y, stab.cog.z); tippingOverlayGroup.add(cogS);
 
   const plumb = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(stab.cog.x, stab.cog.y, stab.cog.z), new THREE.Vector3(stab.zmpX, 3.5, stab.zmpZ),
@@ -2100,8 +2092,6 @@ function applyMissionFrame(ms) {
   if (wristEffector && wristEffector.userData.carriedCylinder) wristEffector.userData.carriedCylinder.visible = ms.carrying;
   if (missionTargetCylinder) missionTargetCylinder.visible = !ms.carrying && !ms.deposited;
   if (missionDepositCylinder) missionDepositCylinder.visible = ms.deposited;
-  if (usConeMesh) usConeMesh.visible = ms.showUS;
-  if (camConeMesh) camConeMesh.visible = ms.showCam;
 
   const customBump = state.suspension.oscillating
     ? { mode: "off", h: 0, oscAlpha: rad(12) * Math.sin(state.suspension.oscPhase) }
@@ -2153,7 +2143,7 @@ function updateMissionSyncStrip() {
   }
   const elPred = document.getElementById("pred-pos-strip");
   if (elPred) {
-    elPred.innerHTML = `<b>Position étape 1 :</b> d<sub>av</sub> = ${rv.dAv} mm · z<sub>lat</sub> = ${rv.zLat} mm · ${dirTxt}`;
+    elPred.innerHTML = `<b>Position étape 1 :</b> d<sub>av</sub> = ${rv.dAv} mm · centré · ${dirTxt}`;
   }
   const fh = document.getElementById("pred-fold-h");
   if (fh) { fh.textContent = `${s.foldedHeightMm.toFixed(0)} mm`; fh.style.color = s.heightOk ? "var(--ok)" : "var(--err)"; }
@@ -2522,7 +2512,6 @@ function restoreStudyFromHistory(id) {
   document.getElementById("p-a").value  = state.params.a;
   document.getElementById("p-h0").value = state.params.h0;
   for (const k of ["sl-dav","num-dav","sl-tip-dav","num-tip-dav"]) document.getElementById(k).value = state.rover.dAv;
-  document.getElementById("sl-zlat").value = state.rover.zLat; document.getElementById("num-zlat").value = state.rover.zLat;
   document.getElementById("sl-objd").value = state.rover.objD; document.getElementById("num-objd").value = state.rover.objD;
   document.getElementById("sl-objz").value = state.rover.objZPlat; document.getElementById("num-objz").value = state.rover.objZPlat;
   document.getElementById("sl-pred-phi").value = item.rover.phiDeg || 90; document.getElementById("num-pred-phi").value = item.rover.phiDeg || 90;
@@ -2755,8 +2744,6 @@ function setAppMode(mode) {
   document.getElementById("hud-mission").style.display = mode === "mission" ? "block" : "none";
   missionArenaGroup.visible = (mode === "mission");
   studioFloor.visible = (mode !== "mission" && mode !== "tipping");
-  if (usConeMesh) usConeMesh.visible = (mode === "mission");
-  if (camConeMesh) camConeMesh.visible = false;
   if (wristEffector && wristEffector.userData.carriedCylinder) wristEffector.userData.carriedCylinder.visible = false;
 
   if (mode !== "mission") {
@@ -2839,8 +2826,12 @@ function onRoverMountInput(which, val) {
   if (which === "dav") {
     state.rover.dAv = v;
     for (const id of ["sl-dav", "num-dav", "sl-tip-dav", "num-tip-dav"]) { const e = document.getElementById(id); if (e) e.value = v; }
+    // En étude de basculement sur sol plan, garder le bras déployé au max (D=200) pour observer le basculement réel !
+    if (state.appMode === "tipping" && state.mass.slopePct === 0) {
+      const res = mgi3DDL(40 - (state.rover.hRover + state.params.h0), v + 200, rad(90), state.params, "coude_haut");
+      if (res.ok) { state.t1 = res.t1; state.t4 = res.t4; state.t3 = res.t3; }
+    }
   }
-  if (which === "zlat") { state.rover.zLat = v; document.getElementById("sl-zlat").value = v; document.getElementById("num-zlat").value = v; }
   rebuildRoverAndCDC(); recomputePredictionWorkspace(); updateTippingStudy(); updateUI();
 }
 
@@ -2876,7 +2867,7 @@ function simulateGraspObject() {
 }
 
 function syncMassInputsUI() {
-  for (const [k, v] of [["mrover",state.mass.mRover],["marm",state.mass.mArm],["mobj",state.mass.mObjG],["slope",state.mass.slopePct],["brake",state.mass.brakeAcc]]) {
+  for (const [k, v] of [["mrover",state.mass.mRover],["marm",state.mass.mArm],["mobj",state.mass.mObjG],["xgr",state.mass.xGr],["slope",state.mass.slopePct],["brake",state.mass.brakeAcc]]) {
     const sl = document.getElementById("sl-" + k), nm = document.getElementById("num-" + k);
     if (sl) sl.value = v; if (nm) nm.value = v;
   }

@@ -1311,48 +1311,48 @@ function computeStabilityAnalysis(ov = {}) {
   };
 }
 
+function getRoverSlopeMotionPhase(u, aStartMag, aBrakeMag) {
+  if (u < 0.30) {
+    const p = u / 0.30;
+    return { phase: "Démarrage", brakeAcc: -aStartMag * Math.sin(p * Math.PI), velNorm: smoothstep(p) };
+  }
+  if (u < 0.55) {
+    return { phase: "Roulage", brakeAcc: 0, velNorm: 1.0 };
+  }
+  if (u < 0.90) {
+    const p = (u - 0.55) / 0.35;
+    return { phase: "Freinage", brakeAcc: aBrakeMag * Math.sin(p * Math.PI), velNorm: 1.0 - smoothstep(p) };
+  }
+  return { phase: "Arrêt", brakeAcc: 0, velNorm: 0 };
+}
+
 function computeDynamicTippingStudy(options = {}) {
   const dir = options.dir !== undefined ? options.dir : state.rover.dir;
   const dAv = options.dAv !== undefined ? options.dAv : state.rover.dAv;
-  const target = options.target || { t1: state.t1, t4: state.t4, t3: state.t3 };
-  const duration = Math.max(0.1, state.mass.moveDuration);
-  const sampleCount = 21, stepTime = duration / (sampleCount - 1);
+  const slopePct = options.slopePct !== undefined ? options.slopePct : state.mass.slopePct;
+  const brakeTorqueNm = options.brakeTorqueNm !== undefined ? options.brakeTorqueNm : state.mass.brakeTorqueNm;
+  const frictionMu = options.frictionMu !== undefined ? options.frictionMu : state.mass.frictionMu;
+  const duration = Math.max(0.5, state.mass.moveDuration);
+  const sampleCount = 25, stepTime = duration / (sampleCount - 1);
+
+  // Bras strictement replié et immobile pendant tout le déplacement et le freinage du rover
   const folded = getArmFoldedAngles(state.params, dAv, dir);
-  const poses = [], components = [];
-  for (let i = 0; i < sampleCount; i++) {
-    const u = smoothstep(i / (sampleCount - 1));
-    const pose = {
-      t1: lerp(folded.t1, target.t1, u),
-      t4: lerp(folded.t4, target.t4, u),
-      t3: lerp(folded.t3, target.t3, u),
-    };
-    poses.push(pose);
-    components.push(getStabilityComponents({ dir, dAv, ...pose, includeObj: true }));
-  }
+  const foldedComps = getStabilityComponents({ dir, dAv, t1: folded.t1, t4: folded.t4, t3: folded.t3, includeObj: false });
+  const mTot = foldedComps.reduce((s, c) => s + c.m, 0);
+  const aBrakeMag = computeBrakingDeceleration(brakeTorqueNm, mTot, slopePct, frictionMu);
+  const aStartMag = Math.min(Math.max(1.2, aBrakeMag * 0.5), Math.max(0, frictionMu) * 9.81 * Math.cos(Math.atan(slopePct / 100)));
 
   let worst = null, allStable = true;
   for (let i = 0; i < sampleCount; i++) {
-    const relativeAccelerations = components[i].map((c, j) => {
-      if (!c.moving) return { x: 0, y: 0, z: 0 };
-      const value = axis => {
-        if (i === 0) return 2 * components[0][j][axis] - 5 * components[1][j][axis] + 4 * components[2][j][axis] - components[3][j][axis];
-        if (i === sampleCount - 1) return 2 * components[i][j][axis] - 5 * components[i - 1][j][axis] + 4 * components[i - 2][j][axis] - components[i - 3][j][axis];
-        return components[i - 1][j][axis] - 2 * components[i][j][axis] + components[i + 1][j][axis];
-      };
-      return {
-        x: value("x") / (1000 * stepTime * stepTime),
-        y: value("y") / (1000 * stepTime * stepTime),
-        z: value("z") / (1000 * stepTime * stepTime),
-      };
-    });
+    const u = i / (sampleCount - 1);
+    const prof = getRoverSlopeMotionPhase(u, aStartMag, aBrakeMag);
     const result = computeStabilityAnalysis({
-      dir, dAv, components: components[i], relativeAccelerations,
-      slopePct: state.mass.slopePct, brakeTorqueNm: state.mass.brakeTorqueNm,
-      frictionMu: state.mass.frictionMu,
+      dir, dAv, components: foldedComps, relativeAccelerations: [],
+      slopePct, brakeAcc: prof.brakeAcc, frictionMu,
     });
     const margin = Math.min(result.margAv, result.margAr, result.margLatTri);
     result.time = i * stepTime;
-    result.pose = poses[i];
+    result.phase = prof.phase;
     result.minMargin = margin;
     allStable = allStable && result.stable;
     if (!worst || margin < worst.minMargin) worst = result;
@@ -1362,7 +1362,7 @@ function computeDynamicTippingStudy(options = {}) {
     worst,
     minK: Math.min(worst.kMin, 99),
     minMargin: worst.minMargin,
-    brakeAcc: worst.brakeAcc,
+    brakeAcc: aBrakeMag,
     sampleCount,
   };
 }
@@ -2643,8 +2643,8 @@ function updateTippingStudy() {
   const dynSummary = document.getElementById("tip-dynamic-summary");
   if (dynSummary) {
     dynSummary.innerHTML = dynamic.stable
-      ? `<b style="color:var(--ok);">Aucun basculement détecté sur ${dynamic.sampleCount} poses.</b> Pose critique : ${dynamic.worst.tipMode.toLowerCase()}, marge ${dynamic.minMargin >= 0 ? "+" : ""}${dynamic.minMargin.toFixed(0)} mm.`
-      : `<b style="color:var(--err);">Risque de ${dynamic.worst.tipMode.toLowerCase()} détecté.</b> Réduire la portée, ajuster d<sub>av</sub> ou diminuer le couple de freinage.`;
+      ? `<b style="color:var(--ok);">Aucun basculement (bras replié).</b> Phase critique : ${dynamic.worst.phase}, marge ${dynamic.minMargin >= 0 ? "+" : ""}${dynamic.minMargin.toFixed(0)} mm.`
+      : `<b style="color:var(--err);">Risque de ${dynamic.worst.tipMode} (${dynamic.worst.phase}).</b> Ajuster d<sub>av</sub> ou réduire le couple de freinage.`;
   }
   setK("tip-cog-xy", `${stab.cog.x.toFixed(0)}, ${stab.cog.y.toFixed(0)} mm`);
   setK("tip-kstab", kTxt, kCol);
@@ -3401,16 +3401,22 @@ function setTippingPriority(dir) {
 
 function startTippingMotion() {
   if (state.appMode !== "tipping") setAppMode("tipping");
+  // Plier le bras avant le déplacement du rover sur la pente (aucun mouvement de bras pendant le test)
   const folded = getArmFoldedAngles();
+  state.t1 = folded.t1; state.t4 = folded.t4; state.t3 = folded.t3;
+  const foldedComps = getStabilityComponents({ dir: state.rover.dir, dAv: state.rover.dAv, t1: folded.t1, t4: folded.t4, t3: folded.t3, includeObj: false });
+  const mTot = foldedComps.reduce((s, c) => s + c.m, 0);
+  const aBrakeMag = computeBrakingDeceleration(state.mass.brakeTorqueNm, mTot, state.mass.slopePct, state.mass.frictionMu);
+  const aStartMag = Math.min(Math.max(1.2, aBrakeMag * 0.5), Math.max(0, state.mass.frictionMu) * 9.81 * Math.cos(Math.atan(state.mass.slopePct / 100)));
   tippingMotionAnim = {
-    start: folded,
-    target: { t1: state.t1, t4: state.t4, t3: state.t3 },
+    foldedComps, aStartMag, aBrakeMag,
+    distMm: -280,
     elapsed: 0,
-    duration: state.mass.moveDuration,
+    duration: Math.max(0.8, state.mass.moveDuration),
     startedAt: performance.now(),
   };
-  state.t1 = folded.t1; state.t4 = folded.t4; state.t3 = folded.t3;
   updateArmPose3D();
+  updateUI();
 }
 
 function onParamChange() {
@@ -3575,15 +3581,39 @@ function animate(now) {
   if (tippingMotionAnim && state.appMode === "tipping") {
     const motion = tippingMotionAnim;
     motion.elapsed = Math.min(motion.duration, (now - motion.startedAt) / 1000);
-    const progress = smoothstep(motion.elapsed / motion.duration);
-    state.t1 = lerp(motion.start.t1, motion.target.t1, progress);
-    state.t4 = lerp(motion.start.t4, motion.target.t4, progress);
-    state.t3 = lerp(motion.start.t3, motion.target.t3, progress);
-    updateArmPose3D();
+    const u = motion.elapsed / motion.duration;
+    const prof = getRoverSlopeMotionPhase(u, motion.aStartMag, motion.aBrakeMag);
+    const vMmS = 420 * prof.velNorm;
+    motion.distMm += vMmS * dt;
+    const beta = Math.atan(state.mass.slopePct / 100.0);
+    roverWorldGroup.position.set(motion.distMm * Math.cos(beta), motion.distMm * Math.sin(beta), 0);
+    roverWorldGroup.rotation.set(0, 0, beta);
+    slopeFloorGroup.visible = true; slopeFloorGroup.rotation.set(0, 0, beta);
+    if (articulatedRover && articulatedRover.wheelPivots) {
+      const dAng = -(vMmS * dt) / ROVER_GEO.wheelRadius;
+      for (const wp of Object.values(articulatedRover.wheelPivots)) wp.grp.rotation.z += dAng;
+    }
+    const stab = computeStabilityAnalysis({
+      dir: state.rover.dir, dAv: state.rover.dAv, components: motion.foldedComps, relativeAccelerations: [],
+      slopePct: state.mass.slopePct, brakeAcc: prof.brakeAcc, frictionMu: state.mass.frictionMu,
+    });
+    if (!stab.stable) {
+      if (stab.tipMode === "BASCULEMENT AV") {
+        const t = -Math.min(0.35, Math.abs(stab.margAv) * 0.0045 + 0.14);
+        roverTippingGroup.rotation.set(0, 0, t);
+        roverTippingGroup.position.set(ROVER_GEO.axleFrontX * (1 - Math.cos(t)), -ROVER_GEO.axleFrontX * Math.sin(t), 0);
+      } else if (stab.tipMode === "BASCULEMENT AR") {
+        const t = Math.min(0.35, Math.abs(stab.margAr) * 0.0045 + 0.14);
+        roverTippingGroup.rotation.set(0, 0, t);
+        roverTippingGroup.position.set(ROVER_GEO.axleRearX * (1 - Math.cos(t)), -ROVER_GEO.axleRearX * Math.sin(t), 0);
+      }
+    } else {
+      roverTippingGroup.rotation.set(0, 0, 0); roverTippingGroup.position.set(0, 0, 0);
+    }
+    rebuildTippingOverlay3D(stab);
     if (motion.elapsed >= motion.duration) {
-      state.t1 = motion.target.t1; state.t4 = motion.target.t4; state.t3 = motion.target.t3;
       tippingMotionAnim = null;
-      updateUI();
+      updateTippingStudy();
     }
   }
 

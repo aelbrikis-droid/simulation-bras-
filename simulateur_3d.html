@@ -1035,17 +1035,37 @@ function checkPosePhysicalConstraints(t1, t4, t3, p, dAv, hRover, withRover) {
   const xChassis = -p.h0;
   if (d1 > p.t1Max + 0.15 || pts.A.x < xChassis + 15) return { ok: false, code: "BASE", msg: "Collision base" };
   const yEdge = withRover ? Math.max(75.5, dAv) : 75.5;
-  if (pts.B.y <= yEdge + 12 && pts.B.x < xChassis + 16) return { ok: false, code: "CHASSIS", msg: "Collision châssis / base" };
-  if (pts.M.y <= yEdge + 12 && pts.M.x < xChassis + 18) return { ok: false, code: "BASE", msg: "Collision pince / base bois" };
-  if (pts.A.y <= yEdge && pts.B.y >= yEdge && pts.B.y > pts.A.y + 1e-3) {
-    const u = (yEdge - pts.A.y) / (pts.B.y - pts.A.y);
-    if (pts.A.x + u * (pts.B.x - pts.A.x) - 13.5 / Math.max(0.35, Math.cos(t4)) < xChassis + 1.5) {
-      return { ok: false, code: "CHASSIS", msg: "Collision Bras 2 / châssis" };
+  // Boîte de protection du châssis (bord avant + 6 mm de jeu, dessus plateau + 4 mm de jeu)
+  const yBox = yEdge + 6.0, xBox = xChassis + 4.0;
+  // Distance exacte d'un point (px, py) au rectangle châssis {x <= xBox, y <= yBox}
+  const distToChassis = (px, py) => {
+    const dx = Math.max(0, px - xBox);
+    const dy = Math.max(0, py - yBox);
+    return Math.hypot(dx, dy);
+  };
+  // 1. Vérification le long de tout Bras 2 (segment A -> B, demi-largeur réelle 15 mm + 2 mm marge)
+  const segLenAB = Math.hypot(pts.B.x - pts.A.x, pts.B.y - pts.A.y);
+  const stepsAB = Math.max(8, Math.ceil(segLenAB / 18));
+  for (let i = 1; i <= stepsAB; i++) {
+    const u = i / stepsAB;
+    const px = pts.A.x + u * (pts.B.x - pts.A.x);
+    const py = pts.A.y + u * (pts.B.y - pts.A.y);
+    // Près du poignet B (u > 0.85), enveloppe du Dynamixel AX-12A #1 (rayon 24 mm)
+    const reqClear = u > 0.85 ? 24.0 : 17.5;
+    if (distToChassis(px, py) < reqClear) {
+      return { ok: false, code: "CHASSIS", msg: u > 0.85 ? "Collision Dynamixel poignet / châssis" : "Collision Bras 2 / châssis" };
     }
   }
-  if (pts.B.y <= yEdge && pts.M.y >= yEdge && pts.M.y > pts.B.y + 1e-3) {
-    const u = (yEdge - pts.B.y) / (pts.M.y - pts.B.y);
-    if (pts.B.x + u * (pts.M.x - pts.B.x) < xChassis + 14) return { ok: false, code: "CHASSIS", msg: "Collision effecteur / châssis" };
+  // 2. Vérification le long de l'effecteur (segment B -> M : Dynamixel AX-12A #2 + pince, rayon 18 mm)
+  const segLenBM = Math.hypot(pts.M.x - pts.B.x, pts.M.y - pts.B.y);
+  const stepsBM = Math.max(4, Math.ceil(segLenBM / 16));
+  for (let i = 1; i <= stepsBM; i++) {
+    const u = i / stepsBM;
+    const px = pts.B.x + u * (pts.M.x - pts.B.x);
+    const py = pts.B.y + u * (pts.M.y - pts.B.y);
+    if (distToChassis(px, py) < 18.0) {
+      return { ok: false, code: "CHASSIS", msg: "Collision pince AX-12A / châssis" };
+    }
   }
   if (!withRover && (pts.B.x < xChassis + 14 || pts.M.x < xChassis + 14)) {
     return { ok: false, code: "SOL", msg: "Collision table / plaque de base" };
